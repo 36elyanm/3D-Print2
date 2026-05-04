@@ -1,0 +1,3332 @@
+<!DOCTYPE html>
+<!-- saved from url=(0045)file:///C:/Users/micha/Downloads/index_1.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Print Studio</title>
+<style>
+  @import url('https://fonts.cdnfonts.com/css/sf-pro-display');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg-primary: #f5f5f7;
+    --bg-secondary: rgba(255, 255, 255, 0.72);
+    --bg-tertiary: rgba(255, 255, 255, 0.5);
+    --text-primary: #1d1d1f;
+    --text-secondary: #6e6e73;
+    --accent: #0071e3;
+    --accent-hover: #0077ed;
+    --border: rgba(0, 0, 0, 0.08);
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #000000;
+      --bg-secondary: rgba(28, 28, 30, 0.72);
+      --bg-tertiary: rgba(44, 44, 46, 0.5);
+      --text-primary: #f5f5f7;
+      --text-secondary: #98989d;
+      --accent: #0a84ff;
+      --accent-hover: #409cff;
+      --border: rgba(255, 255, 255, 0.1);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  body {
+    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .sidebar {
+    background: var(--bg-secondary);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border-right: 1px solid var(--border);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .settings-btn {
+    margin-left: auto;
+    width: 32px;
+    height: 32px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+    transition: all 0.15s ease;
+  }
+
+  .settings-btn:hover {
+    background: var(--bg-secondary);
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--bg-secondary);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    width: 440px;
+    max-width: calc(100vw - 40px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    transform: scale(0.95);
+    transition: transform 0.2s ease;
+  }
+
+  .modal-overlay.active .modal {
+    transform: scale(1);
+  }
+
+  .modal-title {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+
+  .modal-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  .modal-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .api-input {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: 'SF Mono', ui-monospace, monospace;
+    font-size: 13px;
+    color: var(--text-primary);
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .api-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: var(--bg-tertiary);
+    border-radius: 10px;
+    margin-top: 12px;
+  }
+
+  .toggle-label {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .toggle {
+    position: relative;
+    width: 44px;
+    height: 26px;
+    background: rgba(120, 120, 128, 0.32);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    border: none;
+    flex-shrink: 0;
+  }
+
+  .toggle.on {
+    background: #34c759;
+  }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 22px;
+    height: 22px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  .toggle.on::after {
+    transform: translateX(18px);
+  }
+
+  .modal-footer-text {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 14px;
+    line-height: 1.5;
+  }
+
+  .modal-footer-text a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .badge-mode {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  .badge-mode.ai {
+    background: rgba(94, 92, 230, 0.15);
+    color: #5e5ce6;
+  }
+
+  .badge-mode.offline {
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+  }
+
+  .logo {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, #0071e3 0%, #5e5ce6 100%);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .title {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: -16px;
+    margin-bottom: 8px;
+  }
+
+  .label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+
+  .prompt-input {
+    width: 100%;
+    min-height: 100px;
+    padding: 14px 16px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text-primary);
+    resize: none;
+    transition: all 0.2s ease;
+    outline: none;
+  }
+
+  .prompt-input:focus {
+    border-color: var(--accent);
+    background: var(--bg-secondary);
+    box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
+  }
+
+  .prompt-input::placeholder {
+    color: var(--text-secondary);
+  }
+
+  .button {
+    width: 100%;
+    padding: 12px 20px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 980px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .button:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+
+  .button:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .button.secondary {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+  }
+
+  .button.secondary:hover:not(:disabled) {
+    background: var(--bg-secondary);
+  }
+
+  .examples {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .example-chip {
+    padding: 10px 14px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+    font-family: inherit;
+  }
+
+  .example-chip:hover {
+    background: var(--bg-secondary);
+    transform: translateX(2px);
+  }
+
+  .info-panel {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .info-panel strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .stat {
+    background: var(--bg-tertiary);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+
+  .stat-value {
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .viewport {
+    position: relative;
+    background: var(--bg-primary);
+    overflow: hidden;
+  }
+
+  .viewport-toolbar {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: var(--bg-secondary);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px;
+    display: flex;
+    gap: 4px;
+    z-index: 10;
+    box-shadow: var(--shadow);
+  }
+
+  .tool-button {
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+
+  .tool-button:hover {
+    background: var(--bg-tertiary);
+  }
+
+  .tool-button.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .tool-button svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  #canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .empty-state {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: var(--text-secondary);
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .empty-state-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    opacity: 0.4;
+  }
+
+  .empty-state h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .empty-state p {
+    font-size: 14px;
+  }
+
+  .loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--bg-secondary);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .loading-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .loading-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 40px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .spinner {
+    width: 32px;
+    height: 32px;
+    margin: 0 auto 16px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loading-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .loading-subtext {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  .match-info {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: none;
+  }
+
+  .match-info.visible {
+    display: block;
+  }
+
+  .match-info strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .grid-floor {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.4;
+    pointer-events: none;
+    mask-image: radial-gradient(circle at center, black, transparent 70%);
+    -webkit-mask-image: radial-gradient(circle at center, black, transparent 70%);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-secondary);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="header">
+      <div class="logo">3D</div>
+      <div class="title">Print Studio</div>
+      <button id="settings-btn" class="settings-btn" title="Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="subtitle" id="mode-subtitle">Generate 3D models from text · <span class="badge-mode offline">Offline mode</span></div>
+
+    <div>
+      <div class="label">Prompt</div>
+      <textarea id="prompt" class="prompt-input" placeholder="Describe what you want to print... e.g. &#39;a tall cylindrical vase with spiral grooves&#39;"></textarea>
+    </div>
+
+    <button id="generate" class="button">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M8 2L9.5 6.5L14 8L9.5 9.5L8 14L6.5 9.5L2 8L6.5 6.5L8 2Z" fill="currentColor"></path>
+      </svg>
+      Generate Model
+    </button>
+
+    <div id="match-info" class="match-info"></div>
+
+    <div>
+      <div class="label">Examples</div>
+      <div class="examples">
+        <button class="example-chip" data-prompt="a yellow pencil">✏️ Pencil</button>
+        <button class="example-chip" data-prompt="a red apple">🍎 Apple</button>
+        <button class="example-chip" data-prompt="a green leaf">🍃 Leaf</button>
+        <button class="example-chip" data-prompt="a yellow sun with eight rays">☀️ Sun</button>
+        <button class="example-chip" data-prompt="a christmas tree">🎄 Tree</button>
+        <button class="example-chip" data-prompt="a flower with eight petals">🌸 Flower</button>
+        <button class="example-chip" data-prompt="a saturn planet with rings">🪐 Saturn</button>
+        <button class="example-chip" data-prompt="an atom model">⚛️ Atom</button>
+        <button class="example-chip" data-prompt="a dna double helix">🧬 DNA</button>
+        <button class="example-chip" data-prompt="a science beaker">⚗️ Beaker</button>
+        <button class="example-chip" data-prompt="a yellow lightbulb">💡 Lightbulb</button>
+        <button class="example-chip" data-prompt="a snowflake">❄️ Snowflake</button>
+        <button class="example-chip" data-prompt="the letter A">🅰️ Letter A</button>
+        <button class="example-chip" data-prompt="the number 7">7️⃣ Number 7</button>
+        <button class="example-chip" data-prompt="a horseshoe magnet">🧲 Magnet</button>
+        <button class="example-chip" data-prompt="a tall twisted vase">🏺 Twisted vase</button>
+        <button class="example-chip" data-prompt="a small house">🏠 House</button>
+        <button class="example-chip" data-prompt="a gear with twelve teeth">⚙️ Gear</button>
+        <button class="example-chip" data-prompt="a thick blue book">📕 Book</button>
+        <button class="example-chip" data-prompt="a coffee mug">☕ Mug</button>
+        <button class="example-chip" data-prompt="a 4x2 lego brick">🧱 Brick</button>
+        <button class="example-chip" data-prompt="a red heart">❤️ Heart</button>
+        <button class="example-chip" data-prompt="a chess pawn">♟ Pawn</button>
+        <button class="example-chip" data-prompt="a phone stand">📱 Phone stand</button>
+        <button class="example-chip" data-prompt="a pyramid">🔺 Pyramid</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="label">Model Info</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Vertices</div>
+          <div class="stat-value" id="stat-vertices">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Faces</div>
+          <div class="stat-value" id="stat-faces">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Size</div>
+          <div class="stat-value" id="stat-size">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Volume</div>
+          <div class="stat-value" id="stat-volume">—</div>
+        </div>
+      </div>
+    </div>
+
+    <button id="export" class="button secondary" disabled="">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M8 2V11M8 11L4 7M8 11L12 7M2 13H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      Export STL
+    </button>
+
+    <div class="info-panel">
+      <strong>Keywords:</strong> Try anything — vase, gear, house, book, mug, bowl, bottle, ring, dice, pyramid, heart, arrow, brick, tree, mushroom, planter, pencil, eraser, apple, leaf, flower, sun, moon, snowflake, lightbulb, atom, dna, beaker, test tube, fish, egg, raindrop, cloud, key, lock, bone, tooth, magnet, battery, planet (or earth/mars/saturn). For letters: <em>letter A</em>. For numbers: <em>number 7</em>. Add modifiers like <em>tall</em>, <em>wide</em>, colors, or counts (<em>12 teeth</em>).
+    </div>
+  </aside>
+
+  <main class="viewport">
+    <div class="grid-floor"></div>
+    
+    <div class="viewport-toolbar">
+      <button class="tool-button active" id="tool-rotate" title="Rotate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+        </svg>
+      </button>
+      <button class="tool-button" id="tool-wireframe" title="Wireframe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+        </svg>
+      </button>
+      <button class="tool-button" id="tool-reset" title="Reset view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M3 21v-5h5"></path>
+        </svg>
+      </button>
+    </div>
+
+    <canvas id="canvas" data-engine="three.js r160" width="1006" height="633" style="width: 1006px; height: 633px; touch-action: none;"></canvas>
+    
+    <div class="empty-state" id="empty-state">
+      <svg class="empty-state-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M32 8L8 20v24l24 12 24-12V20L32 8zM8 20l24 12M56 20L32 32M32 32v24"></path>
+      </svg>
+      <h2>No model yet</h2>
+      <p>Type a description and tap Generate to create your 3D print</p>
+    </div>
+
+    <div class="loading-overlay" id="loading">
+      <div class="loading-card">
+        <div class="spinner"></div>
+        <div class="loading-text">Generating model</div>
+        <div class="loading-subtext" id="loading-status">Parsing your prompt...</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal">
+    <div class="modal-title">Settings</div>
+    <div class="modal-desc">Connect to a Cloudflare Worker that proxies Tripo3D for real text-to-3D generation. Without it, the app uses keyword matching offline — both work fine.</div>
+
+    <div class="toggle-row">
+      <span class="toggle-label">AI Mode (Tripo3D) <span class="badge-mode offline" id="badge-status">Off</span></span>
+      <button class="toggle" id="api-toggle"></button>
+    </div>
+
+    <div id="api-key-section" style="display: none;">
+      <div class="label" style="margin-top: 16px;">Cloudflare Worker URL</div>
+      <input type="text" id="api-key-input" class="api-input" placeholder="https://your-worker.workers.dev" autocomplete="off" spellcheck="false">
+      <div class="modal-footer-text">
+        Stored only in your browser. Set up your Worker once with your Tripo API key, then paste the Worker URL here. AI generations take ~1–3 minutes.
+      </div>
+    </div>
+
+    <div class="modal-row">
+      <button class="button secondary" id="settings-cancel" style="width: auto; flex: 1;">Cancel</button>
+      <button class="button" id="settings-save" style="width: auto; flex: 1;">Save</button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// ============ Three.js Setup ============
+const canvas = document.getElementById('canvas');
+const viewport = canvas.parentElement;
+
+const scene = new THREE.Scene();
+scene.background = null;
+
+const camera = new THREE.PerspectiveCamera(45, viewport.clientWidth / viewport.clientHeight, 0.1, 1000);
+camera.position.set(8, 8, 12);
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.target.set(0, 2, 0);
+
+const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+scene.add(ambient);
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
+keyLight.position.set(10, 15, 8);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.left = -15;
+keyLight.shadow.camera.right = 15;
+keyLight.shadow.camera.top = 15;
+keyLight.shadow.camera.bottom = -15;
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0x88aaff, 0.4);
+fillLight.position.set(-8, 5, -5);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xffaa66, 0.3);
+rimLight.position.set(0, 5, -10);
+scene.add(rimLight);
+
+const groundGeo = new THREE.PlaneGeometry(60, 60);
+const groundMat = new THREE.ShadowMaterial({ opacity: 0.15 });
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+let currentMesh = null;
+let wireframeMode = false;
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = viewport.clientWidth / viewport.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+});
+
+// ============ Geometry Builders ============
+
+// Stroke-based font for letter/digit builders.
+// Each character maps to an array of strokes, where each stroke is [x1, y1, x2, y2]
+// in normalized 0..1 coordinates (origin bottom-left).
+const LETTER_STROKES = {
+  'A': [[0, 0, 0.5, 1], [0.5, 1, 1, 0], [0.2, 0.4, 0.8, 0.4]],
+  'B': [[0, 0, 0, 1], [0, 1, 0.7, 1], [0.7, 1, 0.9, 0.85], [0.9, 0.85, 0.7, 0.55], [0.7, 0.55, 0, 0.55], [0, 0.55, 0.85, 0.55], [0.85, 0.55, 1, 0.3], [1, 0.3, 0.85, 0], [0.85, 0, 0, 0]],
+  'C': [[0.95, 0.85, 0.7, 1], [0.7, 1, 0.3, 1], [0.3, 1, 0.05, 0.7], [0.05, 0.7, 0.05, 0.3], [0.05, 0.3, 0.3, 0], [0.3, 0, 0.7, 0], [0.7, 0, 0.95, 0.15]],
+  'D': [[0, 0, 0, 1], [0, 1, 0.6, 1], [0.6, 1, 1, 0.7], [1, 0.7, 1, 0.3], [1, 0.3, 0.6, 0], [0.6, 0, 0, 0]],
+  'E': [[1, 0, 0, 0], [0, 0, 0, 1], [0, 1, 1, 1], [0, 0.5, 0.7, 0.5]],
+  'F': [[0, 0, 0, 1], [0, 1, 1, 1], [0, 0.5, 0.7, 0.5]],
+  'G': [[0.95, 0.85, 0.7, 1], [0.7, 1, 0.3, 1], [0.3, 1, 0.05, 0.7], [0.05, 0.7, 0.05, 0.3], [0.05, 0.3, 0.3, 0], [0.3, 0, 0.7, 0], [0.7, 0, 0.95, 0.2], [0.95, 0.2, 0.95, 0.5], [0.95, 0.5, 0.5, 0.5]],
+  'H': [[0, 0, 0, 1], [1, 0, 1, 1], [0, 0.5, 1, 0.5]],
+  'I': [[0.5, 0, 0.5, 1], [0.2, 1, 0.8, 1], [0.2, 0, 0.8, 0]],
+  'J': [[0.7, 1, 0.7, 0.2], [0.7, 0.2, 0.5, 0], [0.5, 0, 0.3, 0], [0.3, 0, 0.1, 0.2]],
+  'K': [[0, 0, 0, 1], [0, 0.5, 1, 1], [0, 0.5, 1, 0]],
+  'L': [[0, 1, 0, 0], [0, 0, 1, 0]],
+  'M': [[0, 0, 0, 1], [0, 1, 0.5, 0.4], [0.5, 0.4, 1, 1], [1, 1, 1, 0]],
+  'N': [[0, 0, 0, 1], [0, 1, 1, 0], [1, 0, 1, 1]],
+  'O': [[0.3, 1, 0.7, 1], [0.7, 1, 1, 0.7], [1, 0.7, 1, 0.3], [1, 0.3, 0.7, 0], [0.7, 0, 0.3, 0], [0.3, 0, 0, 0.3], [0, 0.3, 0, 0.7], [0, 0.7, 0.3, 1]],
+  'P': [[0, 0, 0, 1], [0, 1, 0.7, 1], [0.7, 1, 1, 0.85], [1, 0.85, 1, 0.6], [1, 0.6, 0.7, 0.45], [0.7, 0.45, 0, 0.45]],
+  'Q': [[0.3, 1, 0.7, 1], [0.7, 1, 1, 0.7], [1, 0.7, 1, 0.3], [1, 0.3, 0.7, 0], [0.7, 0, 0.3, 0], [0.3, 0, 0, 0.3], [0, 0.3, 0, 0.7], [0, 0.7, 0.3, 1], [0.6, 0.3, 1.05, -0.1]],
+  'R': [[0, 0, 0, 1], [0, 1, 0.7, 1], [0.7, 1, 1, 0.85], [1, 0.85, 1, 0.6], [1, 0.6, 0.7, 0.45], [0.7, 0.45, 0, 0.45], [0.5, 0.45, 1, 0]],
+  'S': [[1, 0.85, 0.7, 1], [0.7, 1, 0.3, 1], [0.3, 1, 0, 0.85], [0, 0.85, 0, 0.65], [0, 0.65, 0.3, 0.5], [0.3, 0.5, 0.7, 0.5], [0.7, 0.5, 1, 0.35], [1, 0.35, 1, 0.15], [1, 0.15, 0.7, 0], [0.7, 0, 0.3, 0], [0.3, 0, 0, 0.15]],
+  'T': [[0, 1, 1, 1], [0.5, 1, 0.5, 0]],
+  'U': [[0, 1, 0, 0.3], [0, 0.3, 0.3, 0], [0.3, 0, 0.7, 0], [0.7, 0, 1, 0.3], [1, 0.3, 1, 1]],
+  'V': [[0, 1, 0.5, 0], [0.5, 0, 1, 1]],
+  'W': [[0, 1, 0.2, 0], [0.2, 0, 0.5, 0.6], [0.5, 0.6, 0.8, 0], [0.8, 0, 1, 1]],
+  'X': [[0, 0, 1, 1], [0, 1, 1, 0]],
+  'Y': [[0, 1, 0.5, 0.5], [1, 1, 0.5, 0.5], [0.5, 0.5, 0.5, 0]],
+  'Z': [[0, 1, 1, 1], [1, 1, 0, 0], [0, 0, 1, 0]],
+  '0': [[0.3, 1, 0.7, 1], [0.7, 1, 1, 0.7], [1, 0.7, 1, 0.3], [1, 0.3, 0.7, 0], [0.7, 0, 0.3, 0], [0.3, 0, 0, 0.3], [0, 0.3, 0, 0.7], [0, 0.7, 0.3, 1]],
+  '1': [[0.2, 0.8, 0.5, 1], [0.5, 1, 0.5, 0], [0.2, 0, 0.8, 0]],
+  '2': [[0, 0.85, 0.3, 1], [0.3, 1, 0.7, 1], [0.7, 1, 1, 0.85], [1, 0.85, 1, 0.65], [1, 0.65, 0, 0], [0, 0, 1, 0]],
+  '3': [[0, 0.9, 0.3, 1], [0.3, 1, 0.7, 1], [0.7, 1, 1, 0.85], [1, 0.85, 1, 0.65], [1, 0.65, 0.7, 0.5], [0.7, 0.5, 0.3, 0.5], [0.3, 0.5, 0.7, 0.5], [0.7, 0.5, 1, 0.35], [1, 0.35, 1, 0.15], [1, 0.15, 0.7, 0], [0.7, 0, 0.3, 0], [0.3, 0, 0, 0.1]],
+  '4': [[0.7, 0, 0.7, 1], [0.7, 1, 0, 0.4], [0, 0.4, 1, 0.4]],
+  '5': [[1, 1, 0, 1], [0, 1, 0, 0.55], [0, 0.55, 0.7, 0.55], [0.7, 0.55, 1, 0.4], [1, 0.4, 1, 0.15], [1, 0.15, 0.7, 0], [0.7, 0, 0.3, 0], [0.3, 0, 0, 0.1]],
+  '6': [[0.95, 0.85, 0.7, 1], [0.7, 1, 0.3, 1], [0.3, 1, 0.05, 0.7], [0.05, 0.7, 0.05, 0.3], [0.05, 0.3, 0.3, 0], [0.3, 0, 0.7, 0], [0.7, 0, 1, 0.2], [1, 0.2, 1, 0.4], [1, 0.4, 0.7, 0.55], [0.7, 0.55, 0.3, 0.55], [0.3, 0.55, 0.05, 0.4]],
+  '7': [[0, 1, 1, 1], [1, 1, 0.3, 0]],
+  '8': [[0.3, 1, 0.7, 1], [0.7, 1, 1, 0.85], [1, 0.85, 1, 0.65], [1, 0.65, 0.7, 0.5], [0.7, 0.5, 0.3, 0.5], [0.3, 0.5, 0, 0.65], [0, 0.65, 0, 0.85], [0, 0.85, 0.3, 1], [0.3, 0.5, 0, 0.35], [0, 0.35, 0, 0.15], [0, 0.15, 0.3, 0], [0.3, 0, 0.7, 0], [0.7, 0, 1, 0.15], [1, 0.15, 1, 0.35], [1, 0.35, 0.7, 0.5]],
+  '9': [[0.05, 0.15, 0.3, 0], [0.3, 0, 0.7, 0], [0.7, 0, 0.95, 0.3], [0.95, 0.3, 0.95, 0.7], [0.95, 0.7, 0.7, 1], [0.7, 1, 0.3, 1], [0.3, 1, 0, 0.85], [0, 0.85, 0, 0.65], [0, 0.65, 0.3, 0.5], [0.3, 0.5, 0.7, 0.5], [0.7, 0.5, 0.95, 0.65]],
+  '?': [[0.2, 0.85, 0.3, 1], [0.3, 1, 0.7, 1], [0.7, 1, 0.8, 0.85], [0.8, 0.85, 0.8, 0.65], [0.8, 0.65, 0.5, 0.5], [0.5, 0.5, 0.5, 0.3], [0.5, 0.1, 0.5, 0.05]]
+};
+
+const builders = {
+  box: (params) => {
+    const { width = 2, height = 2, depth = 2 } = params;
+    return new THREE.BoxGeometry(width, height, depth);
+  },
+  cylinder: (params) => {
+    const { radiusTop = 1, radiusBottom = 1, height = 2, segments = 48 } = params;
+    return new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments);
+  },
+  cone: (params) => {
+    const { radius = 1.2, height = 2.5, segments = 48 } = params;
+    return new THREE.ConeGeometry(radius, height, segments);
+  },
+  sphere: (params) => {
+    const { radius = 1.5, segments = 48 } = params;
+    return new THREE.SphereGeometry(radius, segments, segments);
+  },
+  torus: (params) => {
+    const { radius = 1.5, tube = 0.5, segments = 48 } = params;
+    return new THREE.TorusGeometry(radius, tube, 24, segments);
+  },
+  prism: (params) => {
+    const { sides = 6, radius = 1.2, height = 2 } = params;
+    return new THREE.CylinderGeometry(radius, radius, height, sides);
+  },
+  star: (params) => {
+    const { points = 5, outerRadius = 2, innerRadius = 0.9, depth = 0.5 } = params;
+    const shape = new THREE.Shape();
+    for (let i = 0; i < points * 2; i++) {
+      const r = i % 2 === 0 ? outerRadius : innerRadius;
+      const angle = (i / (points * 2)) * Math.PI * 2 - Math.PI / 2;
+      const x = Math.cos(angle) * r;
+      const y = Math.sin(angle) * r;
+      if (i === 0) shape.moveTo(x, y);
+      else shape.lineTo(x, y);
+    }
+    shape.closePath();
+    return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05 });
+  },
+  twistedVase: (params) => {
+    const { height = 4, radius = 1.2, twists = 3, segments = 64, ribs = 8 } = params;
+    const points = [];
+    for (let i = 0; i <= 20; i++) {
+      const t = i / 20;
+      const r = radius * (0.7 + 0.3 * Math.sin(t * Math.PI));
+      points.push(new THREE.Vector2(r, t * height));
+    }
+    const geo = new THREE.LatheGeometry(points, segments);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      const twistAmount = (y / height) * twists * Math.PI;
+      const newX = x * Math.cos(twistAmount) - z * Math.sin(twistAmount);
+      const newZ = x * Math.sin(twistAmount) + z * Math.cos(twistAmount);
+      const angle = Math.atan2(newZ, newX);
+      const ribFactor = 1 + 0.05 * Math.sin(angle * ribs);
+      pos.setXYZ(i, newX * ribFactor, y, newZ * ribFactor);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  },
+  vase: (params) => {
+    const { height = 4, radius = 1.3, segments = 64 } = params;
+    const points = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      // Classic vase profile
+      const r = radius * (0.5 + 0.5 * Math.sin(t * Math.PI * 0.9 + 0.3));
+      points.push(new THREE.Vector2(Math.max(r, 0.1), t * height));
+    }
+    return new THREE.LatheGeometry(points, segments);
+  },
+  gear: (params) => {
+    const { teeth = 12, outerRadius = 2, innerRadius = 1.6, holeRadius = 0.4, thickness = 0.4 } = params;
+    const shape = new THREE.Shape();
+    const totalSteps = teeth * 4;
+    for (let i = 0; i <= totalSteps; i++) {
+      const t = i / totalSteps;
+      const angle = t * Math.PI * 2;
+      const phase = (i % 4);
+      let r = (phase === 0 || phase === 1) ? outerRadius : innerRadius;
+      const x = Math.cos(angle) * r;
+      const y = Math.sin(angle) * r;
+      if (i === 0) shape.moveTo(x, y);
+      else shape.lineTo(x, y);
+    }
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, holeRadius, 0, Math.PI * 2, true);
+    shape.holes.push(hole);
+    return new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 });
+  },
+  house: (params) => {
+    const { width = 2, height = 1.5, depth = 2.4, roofHeight = 1.2, chimney = true } = params;
+    const group = new THREE.Group();
+    const body = new THREE.BoxGeometry(width, height, depth);
+    const bodyMesh = new THREE.Mesh(body);
+    bodyMesh.position.y = height / 2;
+    group.add(bodyMesh);
+    
+    const roofShape = new THREE.Shape();
+    roofShape.moveTo(-width / 2 - 0.1, 0);
+    roofShape.lineTo(width / 2 + 0.1, 0);
+    roofShape.lineTo(0, roofHeight);
+    roofShape.closePath();
+    const roof = new THREE.ExtrudeGeometry(roofShape, { depth: depth + 0.2, bevelEnabled: false });
+    const roofMesh = new THREE.Mesh(roof);
+    roofMesh.position.set(0, height, -(depth + 0.2) / 2);
+    group.add(roofMesh);
+    
+    if (chimney) {
+      const chim = new THREE.BoxGeometry(0.3, 0.8, 0.3);
+      const chimMesh = new THREE.Mesh(chim);
+      chimMesh.position.set(width / 4, height + roofHeight * 0.5, 0);
+      group.add(chimMesh);
+    }
+    return mergeGroupGeometry(group);
+  },
+  coaster: (params) => {
+    const { sides = 6, radius = 2, thickness = 0.3, bevel = 0.08 } = params;
+    const shape = new THREE.Shape();
+    for (let i = 0; i <= sides; i++) {
+      const angle = (i / sides) * Math.PI * 2;
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      if (i === 0) shape.moveTo(x, y);
+      else shape.lineTo(x, y);
+    }
+    return new THREE.ExtrudeGeometry(shape, { 
+      depth: thickness, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 4 
+    });
+  },
+  pawn: () => {
+    const points = [
+      [0.9, 0], [0.9, 0.15], [0.7, 0.25], [0.5, 0.3], [0.45, 0.5],
+      [0.55, 0.7], [0.6, 0.75], [0.4, 0.85], [0.4, 1.6], [0.55, 1.7],
+      [0.55, 1.85], [0.45, 1.95], [0.5, 2.1], [0.4, 2.25], [0, 2.45]
+    ].map(([x, y]) => new THREE.Vector2(x, y));
+    return new THREE.LatheGeometry(points, 48);
+  },
+  book: (params) => {
+    const { width = 1.5, height = 2.2, thickness = 0.4 } = params;
+    // Build a "book-shaped" cross-section: rectangle with a rounded spine on the left.
+    // We extrude this along Y (page height).
+    const w = width;
+    const t = thickness;
+    const spineR = Math.min(t / 2, 0.18);
+    
+    const shape = new THREE.Shape();
+    shape.moveTo(-w / 2 + spineR, t / 2);          // top-left (after spine curve)
+    shape.lineTo(w / 2 - 0.05, t / 2);             // top-right (slight foredge inset)
+    shape.lineTo(w / 2, t / 2 - 0.05);             // bevel corner top
+    shape.lineTo(w / 2, -t / 2 + 0.05);            // right edge
+    shape.lineTo(w / 2 - 0.05, -t / 2);            // bevel corner bottom
+    shape.lineTo(-w / 2 + spineR, -t / 2);         // bottom-left (before spine curve)
+    // Rounded spine on the left
+    shape.absarc(-w / 2 + spineR, 0, spineR, -Math.PI / 2, Math.PI / 2, true);
+    shape.closePath();
+    
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: height,
+      bevelEnabled: true,
+      bevelSize: 0.03,
+      bevelThickness: 0.03,
+      bevelSegments: 2,
+      curveSegments: 16
+    });
+    // Extrusion is along +Z; rotate so it stands upright along Y
+    geo.rotateX(-Math.PI / 2);
+    return geo;
+  },
+  mug: (params) => {
+    const { radius = 1.2, height = 2, wallThickness = 0.15 } = params;
+    const group = new THREE.Group();
+    
+    // Body (lathe profile — hollow cup)
+    const points = [];
+    points.push(new THREE.Vector2(0, 0));
+    points.push(new THREE.Vector2(radius, 0));
+    points.push(new THREE.Vector2(radius, height));
+    points.push(new THREE.Vector2(radius - wallThickness, height));
+    points.push(new THREE.Vector2(radius - wallThickness, wallThickness));
+    points.push(new THREE.Vector2(0, wallThickness));
+    const body = new THREE.LatheGeometry(points, 48);
+    group.add(new THREE.Mesh(body));
+    
+    // Handle (torus segment)
+    const handle = new THREE.TorusGeometry(height * 0.3, wallThickness * 0.8, 12, 24, Math.PI);
+    const handleMesh = new THREE.Mesh(handle);
+    handleMesh.rotation.z = Math.PI / 2;
+    handleMesh.position.set(radius + wallThickness * 0.5, height * 0.5, 0);
+    group.add(handleMesh);
+    
+    return mergeGroupGeometry(group);
+  },
+  bowl: (params) => {
+    const { radius = 1.8, height = 1.0, wallThickness = 0.12 } = params;
+    const points = [];
+    const segs = 16;
+    // Outer profile (curved)
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const r = radius * Math.sqrt(1 - Math.pow(1 - t, 2)) * 0.95 + 0.1;
+      points.push(new THREE.Vector2(r, t * height));
+    }
+    // Top rim flat into inner
+    points.push(new THREE.Vector2(radius - wallThickness, height));
+    // Inner profile (curved, slightly narrower)
+    for (let i = segs; i >= 0; i--) {
+      const t = i / segs;
+      const r = (radius - wallThickness) * Math.sqrt(1 - Math.pow(1 - t, 2)) * 0.95;
+      points.push(new THREE.Vector2(Math.max(r, 0.05), t * height + wallThickness * 0.5));
+    }
+    return new THREE.LatheGeometry(points, 48);
+  },
+  bottle: (params) => {
+    const { height = 4, bodyRadius = 1, neckRadius = 0.35 } = params;
+    const points = [
+      [0, 0],
+      [bodyRadius, 0],
+      [bodyRadius, height * 0.55],
+      [bodyRadius * 0.95, height * 0.62],
+      [neckRadius * 1.4, height * 0.72],
+      [neckRadius, height * 0.78],
+      [neckRadius, height * 0.95],
+      [neckRadius * 1.15, height * 0.97],
+      [neckRadius * 1.15, height],
+      [0, height]
+    ].map(([x, y]) => new THREE.Vector2(x, y));
+    return new THREE.LatheGeometry(points, 48);
+  },
+  ring: (params) => {
+    const { radius = 1.2, tube = 0.18 } = params;
+    return new THREE.TorusGeometry(radius, tube, 24, 64);
+  },
+  dice: (params) => {
+    const { size = 1.6 } = params;
+    // Rounded cube approximation: BoxGeometry with subdivisions, then push corners inward
+    const geo = new THREE.BoxGeometry(size, size, size, 8, 8, 8);
+    const pos = geo.attributes.position;
+    const half = size / 2;
+    const cornerR = size * 0.18;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      // Project to inner cube and add radius outward
+      const cx = Math.sign(x) * Math.max(0, Math.abs(x) - (half - cornerR));
+      const cy = Math.sign(y) * Math.max(0, Math.abs(y) - (half - cornerR));
+      const cz = Math.sign(z) * Math.max(0, Math.abs(z) - (half - cornerR));
+      const len = Math.sqrt(cx * cx + cy * cy + cz * cz);
+      if (len > 0.0001) {
+        const scale = cornerR / len;
+        pos.setXYZ(i,
+          Math.sign(x) * (half - cornerR) + cx * scale,
+          Math.sign(y) * (half - cornerR) + cy * scale,
+          Math.sign(z) * (half - cornerR) + cz * scale);
+      }
+    }
+    geo.computeVertexNormals();
+    return geo;
+  },
+  pyramid: (params) => {
+    const { base = 2, height = 2.2 } = params;
+    return new THREE.ConeGeometry(base * Math.SQRT1_2, height, 4);
+  },
+  heart: (params) => {
+    const { size = 1.6, depth = 0.6 } = params;
+    const shape = new THREE.Shape();
+    const s = size;
+    shape.moveTo(0, -s * 0.7);
+    shape.bezierCurveTo(s * 0.4, -s * 0.4, s * 1.0, s * 0.05, 0, s * 0.55);
+    shape.bezierCurveTo(-s * 1.0, s * 0.05, -s * 0.4, -s * 0.4, 0, -s * 0.7);
+    return new THREE.ExtrudeGeometry(shape, { 
+      depth, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 4 
+    });
+  },
+  arrow: (params) => {
+    const { length = 3, width = 1.2, depth = 0.4 } = params;
+    const shape = new THREE.Shape();
+    const w = width / 2, l = length;
+    const shaftW = width * 0.35;
+    shape.moveTo(-l / 2, -shaftW / 2);
+    shape.lineTo(l / 2 - width * 0.6, -shaftW / 2);
+    shape.lineTo(l / 2 - width * 0.6, -w);
+    shape.lineTo(l / 2, 0);
+    shape.lineTo(l / 2 - width * 0.6, w);
+    shape.lineTo(l / 2 - width * 0.6, shaftW / 2);
+    shape.lineTo(-l / 2, shaftW / 2);
+    shape.closePath();
+    return new THREE.ExtrudeGeometry(shape, { 
+      depth, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 
+    });
+  },
+  cross: (params) => {
+    const { size = 2, thickness = 0.6, depth = 0.5 } = params;
+    const shape = new THREE.Shape();
+    const s = size / 2, t = thickness / 2;
+    shape.moveTo(-t, -s);
+    shape.lineTo(t, -s);
+    shape.lineTo(t, -t);
+    shape.lineTo(s, -t);
+    shape.lineTo(s, t);
+    shape.lineTo(t, t);
+    shape.lineTo(t, s);
+    shape.lineTo(-t, s);
+    shape.lineTo(-t, t);
+    shape.lineTo(-s, t);
+    shape.lineTo(-s, -t);
+    shape.lineTo(-t, -t);
+    shape.closePath();
+    return new THREE.ExtrudeGeometry(shape, { 
+      depth, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 
+    });
+  },
+  brick: (params) => {
+    const { studs = 4, studsW = 2, studHeight = 0.3 } = params;
+    const group = new THREE.Group();
+    const unit = 0.8;
+    const w = studsW * unit;
+    const l = studs * unit;
+    const h = unit * 1.1;
+    const body = new THREE.BoxGeometry(w, h, l);
+    const bodyMesh = new THREE.Mesh(body);
+    bodyMesh.position.y = h / 2;
+    group.add(bodyMesh);
+    
+    for (let i = 0; i < studs; i++) {
+      for (let j = 0; j < studsW; j++) {
+        const stud = new THREE.CylinderGeometry(unit * 0.3, unit * 0.3, studHeight, 24);
+        const studMesh = new THREE.Mesh(stud);
+        studMesh.position.set(
+          -w / 2 + unit / 2 + j * unit,
+          h + studHeight / 2,
+          -l / 2 + unit / 2 + i * unit
+        );
+        group.add(studMesh);
+      }
+    }
+    return mergeGroupGeometry(group);
+  },
+  planter: (params) => {
+    const { radius = 1.4, height = 1.6, wallThickness = 0.15 } = params;
+    const points = [
+      [0, 0],
+      [radius * 0.7, 0],
+      [radius, height],
+      [radius - wallThickness * 0.5, height],
+      [radius * 0.7 - wallThickness, wallThickness],
+      [0, wallThickness]
+    ].map(([x, y]) => new THREE.Vector2(x, y));
+    return new THREE.LatheGeometry(points, 48);
+  },
+  pencilHolder: (params) => {
+    const { radius = 1.2, height = 2.5, wallThickness = 0.15 } = params;
+    const points = [
+      [0, 0],
+      [radius, 0],
+      [radius, height],
+      [radius - wallThickness, height],
+      [radius - wallThickness, wallThickness],
+      [0, wallThickness]
+    ].map(([x, y]) => new THREE.Vector2(x, y));
+    return new THREE.LatheGeometry(points, 48);
+  },
+  hook: (params) => {
+    const { plateW = 1.2, plateH = 1.5, hookR = 0.6 } = params;
+    const group = new THREE.Group();
+    // Mounting plate
+    const plate = new THREE.BoxGeometry(plateW, plateH, 0.2);
+    const plateMesh = new THREE.Mesh(plate);
+    plateMesh.position.y = plateH / 2;
+    group.add(plateMesh);
+    // Hook arm (torus arc)
+    const arc = new THREE.TorusGeometry(hookR, 0.12, 12, 32, Math.PI * 1.3);
+    const arcMesh = new THREE.Mesh(arc);
+    arcMesh.position.set(0, 0.4, hookR + 0.1);
+    arcMesh.rotation.x = Math.PI / 2;
+    arcMesh.rotation.y = -Math.PI / 2;
+    group.add(arcMesh);
+    return mergeGroupGeometry(group);
+  },
+  tree: (params) => {
+    const { height = 3, trunkR = 0.25 } = params;
+    const group = new THREE.Group();
+    const trunk = new THREE.CylinderGeometry(trunkR, trunkR * 1.3, height * 0.35, 16);
+    const trunkMesh = new THREE.Mesh(trunk);
+    trunkMesh.position.y = height * 0.175;
+    group.add(trunkMesh);
+    // Stacked cones for foliage
+    const layers = 3;
+    for (let i = 0; i < layers; i++) {
+      const t = i / layers;
+      const r = (1 - t) * height * 0.45;
+      const h = height * 0.45;
+      const cone = new THREE.ConeGeometry(r, h, 24);
+      const coneMesh = new THREE.Mesh(cone);
+      coneMesh.position.y = height * 0.35 + i * (h * 0.5) + h / 2;
+      group.add(coneMesh);
+    }
+    return mergeGroupGeometry(group);
+  },
+  mushroom: (params) => {
+    const { capR = 1.2, stemR = 0.45, height = 1.8 } = params;
+    const points = [
+      [0, 0],
+      [stemR, 0],
+      [stemR, height * 0.55],
+      [stemR * 1.2, height * 0.6],
+      [capR, height * 0.65],
+      [capR * 1.05, height * 0.75],
+      [capR * 0.85, height * 0.95],
+      [capR * 0.4, height],
+      [0, height]
+    ].map(([x, y]) => new THREE.Vector2(x, y));
+    return new THREE.LatheGeometry(points, 48);
+  },
+  candleHolder: (params) => {
+    const { baseR = 1.4, topR = 0.5, height = 0.8 } = params;
+    const points = [
+      [0, 0],
+      [baseR, 0],
+      [baseR * 0.85, height * 0.15],
+      [topR * 1.2, height * 0.7],
+      [topR, height * 0.85],
+      [topR, height],
+      [topR - 0.1, height],
+      [topR - 0.1, height * 0.3],
+      [0, height * 0.3]
+    ].map(([x, y]) => new THREE.Vector2(x, y));
+    return new THREE.LatheGeometry(points, 48);
+  },
+  keychain: (params) => {
+    const { length = 2, width = 1, depth = 0.3 } = params;
+    const shape = new THREE.Shape();
+    // Rounded rectangle
+    const w = width / 2, l = length / 2, r = 0.15;
+    shape.moveTo(-l + r, -w);
+    shape.lineTo(l - r, -w);
+    shape.absarc(l - r, -w + r, r, -Math.PI / 2, 0, false);
+    shape.lineTo(l, w - r);
+    shape.absarc(l - r, w - r, r, 0, Math.PI / 2, false);
+    shape.lineTo(-l + r, w);
+    shape.absarc(-l + r, w - r, r, Math.PI / 2, Math.PI, false);
+    shape.lineTo(-l, -w + r);
+    shape.absarc(-l + r, -w + r, r, Math.PI, Math.PI * 1.5, false);
+    // Hole for keyring
+    const hole = new THREE.Path();
+    hole.absarc(-l + 0.3, 0, 0.18, 0, Math.PI * 2, true);
+    shape.holes.push(hole);
+    return new THREE.ExtrudeGeometry(shape, { 
+      depth, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 
+    });
+  },
+  frame: (params) => {
+    const { width = 2.5, height = 3, thickness = 0.4, depth = 0.3 } = params;
+    const shape = new THREE.Shape();
+    const w = width / 2, h = height / 2;
+    shape.moveTo(-w, -h);
+    shape.lineTo(w, -h);
+    shape.lineTo(w, h);
+    shape.lineTo(-w, h);
+    shape.closePath();
+    const hole = new THREE.Path();
+    const iw = w - thickness, ih = h - thickness;
+    hole.moveTo(-iw, -ih);
+    hole.lineTo(iw, -ih);
+    hole.lineTo(iw, ih);
+    hole.lineTo(-iw, ih);
+    hole.closePath();
+    shape.holes.push(hole);
+    return new THREE.ExtrudeGeometry(shape, { 
+      depth, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 
+    });
+  },
+  tray: (params) => {
+    const { width = 3, depth = 2, height = 0.4, wallThickness = 0.15 } = params;
+    // Outer shape
+    const outer = new THREE.Shape();
+    const w = width / 2, d = depth / 2, r = 0.2;
+    outer.moveTo(-w + r, -d);
+    outer.lineTo(w - r, -d);
+    outer.absarc(w - r, -d + r, r, -Math.PI / 2, 0, false);
+    outer.lineTo(w, d - r);
+    outer.absarc(w - r, d - r, r, 0, Math.PI / 2, false);
+    outer.lineTo(-w + r, d);
+    outer.absarc(-w + r, d - r, r, Math.PI / 2, Math.PI, false);
+    outer.lineTo(-w, -d + r);
+    outer.absarc(-w + r, -d + r, r, Math.PI, Math.PI * 1.5, false);
+    // Inner cavity hole
+    const innerHole = new THREE.Path();
+    const iw = w - wallThickness, id = d - wallThickness, ir = r * 0.7;
+    innerHole.moveTo(-iw + ir, -id);
+    innerHole.lineTo(iw - ir, -id);
+    innerHole.absarc(iw - ir, -id + ir, ir, -Math.PI / 2, 0, false);
+    innerHole.lineTo(iw, id - ir);
+    innerHole.absarc(iw - ir, id - ir, ir, 0, Math.PI / 2, false);
+    innerHole.lineTo(-iw + ir, id);
+    innerHole.absarc(-iw + ir, id - ir, ir, Math.PI / 2, Math.PI, false);
+    innerHole.lineTo(-iw, -id + ir);
+    innerHole.absarc(-iw + ir, -id + ir, ir, Math.PI, Math.PI * 1.5, false);
+    
+    const group = new THREE.Group();
+    // Wall (extruded ring)
+    outer.holes.push(innerHole);
+    const wallGeo = new THREE.ExtrudeGeometry(outer, { depth: height, bevelEnabled: false });
+    wallGeo.rotateX(-Math.PI / 2);
+    group.add(new THREE.Mesh(wallGeo));
+    
+    // Bottom plate
+    const bottomShape = new THREE.Shape();
+    bottomShape.moveTo(-w + r, -d);
+    bottomShape.lineTo(w - r, -d);
+    bottomShape.absarc(w - r, -d + r, r, -Math.PI / 2, 0, false);
+    bottomShape.lineTo(w, d - r);
+    bottomShape.absarc(w - r, d - r, r, 0, Math.PI / 2, false);
+    bottomShape.lineTo(-w + r, d);
+    bottomShape.absarc(-w + r, d - r, r, Math.PI / 2, Math.PI, false);
+    bottomShape.lineTo(-w, -d + r);
+    bottomShape.absarc(-w + r, -d + r, r, Math.PI, Math.PI * 1.5, false);
+    const bottomGeo = new THREE.ExtrudeGeometry(bottomShape, { depth: wallThickness, bevelEnabled: false });
+    bottomGeo.rotateX(-Math.PI / 2);
+    group.add(new THREE.Mesh(bottomGeo));
+    
+    return mergeGroupGeometry(group);
+  },
+  bookend: (params) => {
+    const { width = 1.8, height = 2.5, depth = 1.5, thickness = 0.25 } = params;
+    const group = new THREE.Group();
+    const back = new THREE.BoxGeometry(width, height, thickness);
+    const backMesh = new THREE.Mesh(back);
+    backMesh.position.set(0, height / 2, -depth / 2 + thickness / 2);
+    group.add(backMesh);
+    const base = new THREE.BoxGeometry(width, thickness, depth);
+    const baseMesh = new THREE.Mesh(base);
+    baseMesh.position.set(0, thickness / 2, 0);
+    group.add(baseMesh);
+    return mergeGroupGeometry(group);
+  },
+  pencil: (params) => {
+    const { length = 4, radius = 0.2 } = params;
+    const group = new THREE.Group();
+    // Hexagonal shaft
+    const shaftLen = length * 0.75;
+    const shaft = new THREE.CylinderGeometry(radius, radius, shaftLen, 6);
+    const shaftMesh = new THREE.Mesh(shaft);
+    shaftMesh.position.y = shaftLen / 2 + length * 0.05;
+    group.add(shaftMesh);
+    // Wood cone (sharpened tip)
+    const wood = new THREE.ConeGeometry(radius, length * 0.18, 6);
+    const woodMesh = new THREE.Mesh(wood);
+    woodMesh.position.y = length * 0.05 - (length * 0.18) / 2;
+    woodMesh.rotation.x = Math.PI;
+    group.add(woodMesh);
+    // Graphite tip
+    const tip = new THREE.ConeGeometry(radius * 0.35, length * 0.05, 16);
+    const tipMesh = new THREE.Mesh(tip);
+    tipMesh.position.y = -length * 0.025;
+    tipMesh.rotation.x = Math.PI;
+    group.add(tipMesh);
+    // Metal ferrule
+    const ferrule = new THREE.CylinderGeometry(radius * 1.05, radius * 1.05, length * 0.07, 16);
+    const ferruleMesh = new THREE.Mesh(ferrule);
+    ferruleMesh.position.y = shaftLen + length * 0.05 + (length * 0.035);
+    group.add(ferruleMesh);
+    // Eraser
+    const eraser = new THREE.CylinderGeometry(radius * 1.0, radius * 1.0, length * 0.08, 16);
+    const eraserMesh = new THREE.Mesh(eraser);
+    eraserMesh.position.y = shaftLen + length * 0.05 + length * 0.07 + (length * 0.04);
+    group.add(eraserMesh);
+    return mergeGroupGeometry(group);
+  },
+  eraser: (params) => {
+    const { width = 2, height = 0.6, depth = 0.9 } = params;
+    const geo = new THREE.BoxGeometry(width, height, depth, 4, 4, 4);
+    // Slight bevel by softening corners
+    const pos = geo.attributes.position;
+    const r = 0.08;
+    const hx = width / 2, hy = height / 2, hz = depth / 2;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const dx = Math.max(0, Math.abs(x) - (hx - r));
+      const dy = Math.max(0, Math.abs(y) - (hy - r));
+      const dz = Math.max(0, Math.abs(z) - (hz - r));
+      const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (d > r) {
+        const k = r / d;
+        pos.setXYZ(i,
+          Math.sign(x) * ((hx - r) + dx * k),
+          Math.sign(y) * ((hy - r) + dy * k),
+          Math.sign(z) * ((hz - r) + dz * k));
+      }
+    }
+    geo.computeVertexNormals();
+    return geo;
+  },
+  apple: (params) => {
+    const { radius = 1.2 } = params;
+    const group = new THREE.Group();
+    // Body — slightly squashed sphere with dimples top and bottom
+    const points = [];
+    const segs = 24;
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const angle = t * Math.PI;
+      // Modified sphere profile with dimples
+      let r = Math.sin(angle) * radius;
+      const yRaw = -Math.cos(angle) * radius;
+      // Add dimples at top and bottom
+      const dimple = Math.exp(-Math.pow((Math.abs(yRaw) - radius) * 4, 2)) * 0.15;
+      r *= (1 + dimple - 0.05);
+      const y = yRaw + radius;
+      points.push(new THREE.Vector2(Math.max(r, 0.01), y));
+    }
+    const body = new THREE.LatheGeometry(points, 48);
+    group.add(new THREE.Mesh(body));
+    // Stem
+    const stem = new THREE.CylinderGeometry(0.06, 0.08, 0.4, 12);
+    const stemMesh = new THREE.Mesh(stem);
+    stemMesh.position.y = radius * 2 + 0.12;
+    stemMesh.rotation.z = 0.15;
+    group.add(stemMesh);
+    return mergeGroupGeometry(group);
+  },
+  leaf: (params) => {
+    const { length = 2.5, width = 1.2, depth = 0.15 } = params;
+    const shape = new THREE.Shape();
+    const l = length / 2, w = width / 2;
+    shape.moveTo(0, -l);
+    shape.bezierCurveTo(w * 1.2, -l * 0.5, w, l * 0.7, 0, l);
+    shape.bezierCurveTo(-w, l * 0.7, -w * 1.2, -l * 0.5, 0, -l);
+    return new THREE.ExtrudeGeometry(shape, {
+      depth, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 3
+    });
+  },
+  flower: (params) => {
+    const { petals = 6, petalLength = 1.2, centerRadius = 0.4, depth = 0.3 } = params;
+    const group = new THREE.Group();
+    // Center
+    const center = new THREE.CylinderGeometry(centerRadius, centerRadius, depth * 1.4, 24);
+    const centerMesh = new THREE.Mesh(center);
+    centerMesh.position.y = depth * 0.7;
+    group.add(centerMesh);
+    // Petals (rounded teardrop shapes around center)
+    for (let i = 0; i < petals; i++) {
+      const angle = (i / petals) * Math.PI * 2;
+      const petalShape = new THREE.Shape();
+      petalShape.moveTo(0, 0);
+      petalShape.bezierCurveTo(petalLength * 0.4, 0.4, petalLength * 0.8, 0.4, petalLength, 0);
+      petalShape.bezierCurveTo(petalLength * 0.8, -0.4, petalLength * 0.4, -0.4, 0, 0);
+      const petal = new THREE.ExtrudeGeometry(petalShape, {
+        depth, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2
+      });
+      petal.rotateX(-Math.PI / 2);
+      petal.rotateY(angle);
+      const petalMesh = new THREE.Mesh(petal);
+      petalMesh.position.set(Math.cos(angle) * centerRadius * 0.6, depth * 0.5, Math.sin(angle) * centerRadius * 0.6);
+      group.add(petalMesh);
+    }
+    return mergeGroupGeometry(group);
+  },
+  sun: (params) => {
+    const { rays = 8, innerRadius = 0.9, outerRadius = 1.8, depth = 0.4 } = params;
+    const shape = new THREE.Shape();
+    const total = rays * 2;
+    for (let i = 0; i <= total; i++) {
+      const angle = (i / total) * Math.PI * 2;
+      // Smooth interpolation between inner and outer for ray-like shape
+      const phase = (i % 2);
+      const r = phase === 0 ? outerRadius : innerRadius;
+      const x = Math.cos(angle) * r;
+      const y = Math.sin(angle) * r;
+      if (i === 0) shape.moveTo(x, y);
+      else shape.lineTo(x, y);
+    }
+    return new THREE.ExtrudeGeometry(shape, {
+      depth, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 3
+    });
+  },
+  moon: (params) => {
+    const { radius = 1.5, crescent = 0.5, depth = 0.4 } = params;
+    const shape = new THREE.Shape();
+    shape.absarc(0, 0, radius, 0, Math.PI * 2, false);
+    const hole = new THREE.Path();
+    hole.absarc(radius * crescent, 0, radius * 0.95, 0, Math.PI * 2, true);
+    shape.holes.push(hole);
+    return new THREE.ExtrudeGeometry(shape, {
+      depth, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 3
+    });
+  },
+  snowflake: (params) => {
+    const { size = 1.8, thickness = 0.15 } = params;
+    const group = new THREE.Group();
+    const armLen = size;
+    const armW = size * 0.08;
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2;
+      // Main arm
+      const arm = new THREE.BoxGeometry(armLen, thickness, armW);
+      const armMesh = new THREE.Mesh(arm);
+      armMesh.rotation.y = angle;
+      armMesh.position.y = thickness / 2;
+      group.add(armMesh);
+      // Side branches at two positions along arm
+      [0.45, 0.75].forEach(t => {
+        const blen = armLen * (1 - t) * 0.4;
+        for (const sign of [-1, 1]) {
+          const branch = new THREE.BoxGeometry(blen, thickness, armW * 0.85);
+          const bMesh = new THREE.Mesh(branch);
+          // Position branch along arm axis, then rotate ±60° around Y
+          const branchAngle = angle + sign * Math.PI / 3;
+          const px = Math.cos(angle) * (armLen / 2 * t) + Math.cos(branchAngle) * blen / 2;
+          const pz = Math.sin(angle) * (armLen / 2 * t) + Math.sin(branchAngle) * blen / 2;
+          bMesh.position.set(px, thickness / 2, pz);
+          bMesh.rotation.y = branchAngle;
+          group.add(bMesh);
+        }
+      });
+    }
+    return mergeGroupGeometry(group);
+  },
+  lightbulb: (params) => {
+    const { bulbRadius = 0.9, height = 2.4 } = params;
+    const points = [];
+    const segs = 24;
+    // Bulb portion (sphere-ish)
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const a = t * Math.PI * 0.7;
+      points.push(new THREE.Vector2(Math.sin(a) * bulbRadius, -Math.cos(a) * bulbRadius + bulbRadius));
+    }
+    // Neck taper
+    points.push(new THREE.Vector2(bulbRadius * 0.6, bulbRadius * 1.6));
+    points.push(new THREE.Vector2(bulbRadius * 0.55, bulbRadius * 1.9));
+    // Screw base ridges (simulated as small bumps)
+    const baseTop = height;
+    const baseStart = bulbRadius * 1.95;
+    const baseLen = baseTop - baseStart;
+    const ridges = 5;
+    for (let i = 0; i <= ridges; i++) {
+      const t = i / ridges;
+      const r = bulbRadius * 0.55 + (i % 2 === 0 ? 0 : 0.04);
+      points.push(new THREE.Vector2(r, baseStart + t * baseLen * 0.85));
+    }
+    // Tip
+    points.push(new THREE.Vector2(bulbRadius * 0.35, baseTop * 0.96));
+    points.push(new THREE.Vector2(bulbRadius * 0.3, baseTop));
+    points.push(new THREE.Vector2(0, baseTop));
+    return new THREE.LatheGeometry(points, 48);
+  },
+  atom: (params) => {
+    const { nucleusRadius = 0.4, orbitRadius = 1.8, tube = 0.06 } = params;
+    const group = new THREE.Group();
+    // Nucleus
+    const nucleus = new THREE.SphereGeometry(nucleusRadius, 24, 24);
+    group.add(new THREE.Mesh(nucleus));
+    // Three orbital rings at different angles
+    for (let i = 0; i < 3; i++) {
+      const ring = new THREE.TorusGeometry(orbitRadius, tube, 8, 64);
+      const ringMesh = new THREE.Mesh(ring);
+      ringMesh.rotation.x = Math.PI / 2;
+      ringMesh.rotation.z = (i / 3) * Math.PI;
+      ringMesh.rotation.y = (i / 3) * Math.PI * 0.7;
+      group.add(ringMesh);
+      // Electron on the ring
+      const electron = new THREE.SphereGeometry(nucleusRadius * 0.35, 16, 16);
+      const eMesh = new THREE.Mesh(electron);
+      const a = (i / 3) * Math.PI * 2;
+      eMesh.position.set(Math.cos(a) * orbitRadius, Math.sin(a) * orbitRadius * 0.3, 0);
+      group.add(eMesh);
+    }
+    return mergeGroupGeometry(group);
+  },
+  dna: (params) => {
+    const { height = 4, radius = 0.6, turns = 2, rungs = 10 } = params;
+    const group = new THREE.Group();
+    const segs = 80;
+    // Two helix strands made of small spheres
+    for (let strand = 0; strand < 2; strand++) {
+      const offset = strand * Math.PI;
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const angle = t * turns * Math.PI * 2 + offset;
+        const sphere = new THREE.SphereGeometry(0.1, 8, 8);
+        const sMesh = new THREE.Mesh(sphere);
+        sMesh.position.set(Math.cos(angle) * radius, t * height, Math.sin(angle) * radius);
+        group.add(sMesh);
+      }
+    }
+    // Rungs (cylinders connecting strands)
+    for (let i = 0; i < rungs; i++) {
+      const t = i / (rungs - 1);
+      const angle = t * turns * Math.PI * 2;
+      const x1 = Math.cos(angle) * radius, z1 = Math.sin(angle) * radius;
+      const x2 = Math.cos(angle + Math.PI) * radius, z2 = Math.sin(angle + Math.PI) * radius;
+      const dx = x2 - x1, dz = z2 - z1;
+      const len = Math.sqrt(dx * dx + dz * dz);
+      const rung = new THREE.CylinderGeometry(0.06, 0.06, len, 8);
+      const rMesh = new THREE.Mesh(rung);
+      rMesh.position.set((x1 + x2) / 2, t * height, (z1 + z2) / 2);
+      rMesh.rotation.z = Math.PI / 2;
+      rMesh.rotation.y = -Math.atan2(dz, dx);
+      group.add(rMesh);
+    }
+    return mergeGroupGeometry(group);
+  },
+  beaker: (params) => {
+    const { radius = 1, height = 2, wallThickness = 0.1 } = params;
+    const group = new THREE.Group();
+    // Beaker body (slight cone, classic beaker shape)
+    const points = [
+      [0, 0],
+      [radius, 0],
+      [radius * 1.05, height * 0.85],
+      [radius * 1.1, height * 0.92],
+      [radius * 0.95, height],
+      [radius * 0.95 - wallThickness, height],
+      [radius * 1.05 - wallThickness, height * 0.92],
+      [radius - wallThickness, height * 0.85],
+      [radius - wallThickness, wallThickness],
+      [0, wallThickness]
+    ].map(([x, y]) => new THREE.Vector2(x, y));
+    return new THREE.LatheGeometry(points, 48);
+  },
+  testTube: (params) => {
+    const { radius = 0.4, height = 3, wallThickness = 0.06 } = params;
+    const points = [];
+    const segs = 12;
+    // Round bottom outer
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI / 2;
+      points.push(new THREE.Vector2(Math.sin(a) * radius, radius - Math.cos(a) * radius));
+    }
+    // Up the side
+    points.push(new THREE.Vector2(radius, height));
+    // Lip
+    points.push(new THREE.Vector2(radius * 1.15, height));
+    points.push(new THREE.Vector2(radius * 1.15, height - wallThickness));
+    // Inner wall down
+    points.push(new THREE.Vector2(radius - wallThickness, height - wallThickness));
+    // Inner round bottom
+    for (let i = segs; i >= 0; i--) {
+      const a = (i / segs) * Math.PI / 2;
+      const r = radius - wallThickness;
+      points.push(new THREE.Vector2(Math.sin(a) * r, radius - Math.cos(a) * r + wallThickness * 0.5));
+    }
+    return new THREE.LatheGeometry(points, 48);
+  },
+  fish: (params) => {
+    const { length = 3, height = 1.2, depth = 0.4 } = params;
+    const shape = new THREE.Shape();
+    const l = length / 2, h = height / 2;
+    // Body (oval-ish with tail notch)
+    shape.moveTo(-l, 0);
+    shape.bezierCurveTo(-l * 0.7, h * 0.8, l * 0.4, h, l * 0.7, h * 0.4);
+    // Tail
+    shape.lineTo(l, h * 0.9);
+    shape.lineTo(l * 0.85, 0);
+    shape.lineTo(l, -h * 0.9);
+    shape.lineTo(l * 0.7, -h * 0.4);
+    shape.bezierCurveTo(l * 0.4, -h, -l * 0.7, -h * 0.8, -l, 0);
+    return new THREE.ExtrudeGeometry(shape, {
+      depth, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 3
+    });
+  },
+  egg: (params) => {
+    const { radius = 1, height = 1.5 } = params;
+    const points = [];
+    const segs = 32;
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const angle = t * Math.PI;
+      // Egg curve: narrower at top, fuller at bottom
+      const taper = 1 - 0.3 * (1 - Math.cos(angle)) * 0.5;
+      const r = Math.sin(angle) * radius * taper;
+      const y = (1 - Math.cos(angle)) * height / 2;
+      points.push(new THREE.Vector2(Math.max(r, 0.001), y));
+    }
+    return new THREE.LatheGeometry(points, 48);
+  },
+  raindrop: (params) => {
+    const { radius = 0.9, height = 2 } = params;
+    const points = [];
+    const segs = 32;
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      // Bottom is round, top tapers to a point
+      let r;
+      if (t < 0.6) {
+        const a = (t / 0.6) * Math.PI / 2;
+        r = Math.sin(a) * radius;
+      } else {
+        const a = ((t - 0.6) / 0.4);
+        r = radius * (1 - a) * (1 - a);
+      }
+      points.push(new THREE.Vector2(Math.max(r, 0.001), t * height));
+    }
+    return new THREE.LatheGeometry(points, 48);
+  },
+  cloud: (params) => {
+    const { size = 1.5 } = params;
+    const group = new THREE.Group();
+    const positions = [
+      [0, 0, 0, 1.0],
+      [-size * 0.85, -size * 0.1, 0, 0.7],
+      [size * 0.85, -size * 0.05, 0, 0.75],
+      [-size * 0.4, size * 0.5, 0, 0.65],
+      [size * 0.45, size * 0.4, 0, 0.7],
+      [0, size * 0.5, 0, 0.6]
+    ];
+    for (const [x, y, z, scale] of positions) {
+      const sphere = new THREE.SphereGeometry(size * 0.6 * scale, 16, 16);
+      const m = new THREE.Mesh(sphere);
+      m.position.set(x, y + size * 0.6, z);
+      group.add(m);
+    }
+    return mergeGroupGeometry(group);
+  },
+  letter: (params) => {
+    const { char = 'A', size = 2, depth = 0.5 } = params;
+    const c = String(char).toUpperCase().charAt(0);
+    const strokes = LETTER_STROKES[c] || LETTER_STROKES['?'];
+    const group = new THREE.Group();
+    const thickness = size * 0.18;
+    // Each stroke is [x1, y1, x2, y2] in 0..1 normalized coords
+    for (const [x1, y1, x2, y2] of strokes) {
+      const sx = (x1 - 0.5) * size;
+      const sy = (y1 - 0.5) * size * 1.4;
+      const ex = (x2 - 0.5) * size;
+      const ey = (y2 - 0.5) * size * 1.4;
+      const dx = ex - sx, dy = ey - sy;
+      const len = Math.sqrt(dx * dx + dy * dy);
+      if (len < 0.001) continue;
+      // Capsule = box + sphere caps would be ideal; use box for simplicity (with slight overlap)
+      const box = new THREE.BoxGeometry(len, thickness, depth);
+      const m = new THREE.Mesh(box);
+      m.position.set((sx + ex) / 2, (sy + ey) / 2, depth / 2);
+      m.rotation.z = Math.atan2(dy, dx);
+      group.add(m);
+      // End caps as cylinders for rounded appearance
+      for (const [cx, cy] of [[sx, sy], [ex, ey]]) {
+        const cap = new THREE.CylinderGeometry(thickness / 2, thickness / 2, depth, 12);
+        const capMesh = new THREE.Mesh(cap);
+        capMesh.rotation.x = Math.PI / 2;
+        capMesh.position.set(cx, cy, depth / 2);
+        group.add(capMesh);
+      }
+    }
+    return mergeGroupGeometry(group);
+  },
+  digit: (params) => {
+    const { char = '0', size = 2, depth = 0.5 } = params;
+    return builders.letter({ char: String(char), size, depth });
+  },
+  key: (params) => {
+    const { length = 3, headRadius = 0.6, shaftRadius = 0.12, depth = 0.2 } = params;
+    const shape = new THREE.Shape();
+    // Head (circle on left)
+    shape.absarc(-length / 2 + headRadius, 0, headRadius, 0, Math.PI * 2, false);
+    const hole = new THREE.Path();
+    hole.absarc(-length / 2 + headRadius, 0, headRadius * 0.45, 0, Math.PI * 2, true);
+    shape.holes.push(hole);
+    
+    const group = new THREE.Group();
+    // Head as one extruded piece
+    const headGeo = new THREE.ExtrudeGeometry(shape, {
+      depth, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2
+    });
+    headGeo.rotateX(-Math.PI / 2);
+    group.add(new THREE.Mesh(headGeo));
+    
+    // Shaft + teeth as a separate shape
+    const shaftShape = new THREE.Shape();
+    const sStart = -length / 2 + headRadius * 1.3;
+    const sEnd = length / 2;
+    shaftShape.moveTo(sStart, -shaftRadius);
+    shaftShape.lineTo(sEnd, -shaftRadius);
+    shaftShape.lineTo(sEnd, -shaftRadius * 2.5);
+    shaftShape.lineTo(sEnd - 0.2, -shaftRadius * 2.5);
+    shaftShape.lineTo(sEnd - 0.2, -shaftRadius * 1.5);
+    shaftShape.lineTo(sEnd - 0.5, -shaftRadius * 1.5);
+    shaftShape.lineTo(sEnd - 0.5, -shaftRadius * 2.2);
+    shaftShape.lineTo(sEnd - 0.7, -shaftRadius * 2.2);
+    shaftShape.lineTo(sEnd - 0.7, -shaftRadius);
+    shaftShape.lineTo(sEnd - 0.7, shaftRadius);
+    shaftShape.lineTo(sStart, shaftRadius);
+    shaftShape.closePath();
+    const shaftGeo = new THREE.ExtrudeGeometry(shaftShape, {
+      depth, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2
+    });
+    shaftGeo.rotateX(-Math.PI / 2);
+    group.add(new THREE.Mesh(shaftGeo));
+    
+    return mergeGroupGeometry(group);
+  },
+  lock: (params) => {
+    const { width = 1.6, height = 1.8, depth = 0.6 } = params;
+    const group = new THREE.Group();
+    // Body (rounded rectangle)
+    const bodyShape = new THREE.Shape();
+    const w = width / 2, h = height / 2, r = 0.2;
+    bodyShape.moveTo(-w + r, -h);
+    bodyShape.lineTo(w - r, -h);
+    bodyShape.absarc(w - r, -h + r, r, -Math.PI / 2, 0, false);
+    bodyShape.lineTo(w, h - r);
+    bodyShape.absarc(w - r, h - r, r, 0, Math.PI / 2, false);
+    bodyShape.lineTo(-w + r, h);
+    bodyShape.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI, false);
+    bodyShape.lineTo(-w, -h + r);
+    bodyShape.absarc(-w + r, -h + r, r, Math.PI, Math.PI * 1.5, false);
+    const body = new THREE.ExtrudeGeometry(bodyShape, {
+      depth, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2
+    });
+    const bodyMesh = new THREE.Mesh(body);
+    bodyMesh.position.z = -depth / 2;
+    group.add(bodyMesh);
+    
+    // Shackle (U-shaped torus segment + two cylinders)
+    const shackleR = width * 0.3;
+    const shackle = new THREE.TorusGeometry(shackleR, 0.1, 12, 32, Math.PI);
+    const shackleMesh = new THREE.Mesh(shackle);
+    shackleMesh.position.y = h;
+    group.add(shackleMesh);
+    // Vertical posts
+    for (const sign of [-1, 1]) {
+      const post = new THREE.CylinderGeometry(0.1, 0.1, 0.5, 12);
+      const postMesh = new THREE.Mesh(post);
+      postMesh.position.set(sign * shackleR, h - 0.25, 0);
+      group.add(postMesh);
+    }
+    // Keyhole indent (small extruded shape on front)
+    const khShape = new THREE.Shape();
+    khShape.absarc(0, 0.1, 0.1, 0, Math.PI * 2, false);
+    khShape.moveTo(0.04, 0.1);
+    khShape.lineTo(0.06, -0.2);
+    khShape.lineTo(-0.06, -0.2);
+    khShape.lineTo(-0.04, 0.1);
+    const kh = new THREE.ExtrudeGeometry(khShape, { depth: 0.05, bevelEnabled: false });
+    const khMesh = new THREE.Mesh(kh);
+    khMesh.position.set(0, -0.1, depth / 2);
+    group.add(khMesh);
+    
+    return mergeGroupGeometry(group);
+  },
+  bone: (params) => {
+    const { length = 3, knobR = 0.5, shaftR = 0.25 } = params;
+    const group = new THREE.Group();
+    // Shaft
+    const shaft = new THREE.CylinderGeometry(shaftR, shaftR, length, 16);
+    const shaftMesh = new THREE.Mesh(shaft);
+    shaftMesh.rotation.z = Math.PI / 2;
+    group.add(shaftMesh);
+    // Four knobs at the ends
+    const knobOffset = length / 2;
+    for (const sign of [-1, 1]) {
+      for (const yOff of [-knobR * 0.5, knobR * 0.5]) {
+        const knob = new THREE.SphereGeometry(knobR, 24, 24);
+        const knobMesh = new THREE.Mesh(knob);
+        knobMesh.position.set(sign * knobOffset, yOff, 0);
+        group.add(knobMesh);
+      }
+    }
+    return mergeGroupGeometry(group);
+  },
+  tooth: (params) => {
+    const { width = 1.5, crownHeight = 1.0, rootLength = 1.5 } = params;
+    const group = new THREE.Group();
+    // Crown (rounded box-ish)
+    const crown = new THREE.SphereGeometry(width / 2, 24, 16);
+    const crownMesh = new THREE.Mesh(crown);
+    crownMesh.scale.set(1, crownHeight / (width / 2) * 0.8, 0.7);
+    crownMesh.position.y = crownHeight + rootLength * 0.2;
+    group.add(crownMesh);
+    // Two roots
+    for (const sign of [-1, 1]) {
+      const root = new THREE.ConeGeometry(width * 0.2, rootLength, 16);
+      const rootMesh = new THREE.Mesh(root);
+      rootMesh.position.set(sign * width * 0.2, rootLength / 2, 0);
+      rootMesh.rotation.x = Math.PI;
+      rootMesh.rotation.z = -sign * 0.2;
+      group.add(rootMesh);
+    }
+    return mergeGroupGeometry(group);
+  },
+  magnet: (params) => {
+    const { size = 2, thickness = 0.5, depth = 0.4 } = params;
+    // Horseshoe magnet outline
+    const shape = new THREE.Shape();
+    const outerR = size / 2;
+    const innerR = outerR - thickness;
+    shape.moveTo(-outerR, -size * 0.3);
+    shape.lineTo(-outerR, 0);
+    shape.absarc(0, 0, outerR, Math.PI, 0, true);
+    shape.lineTo(outerR, -size * 0.3);
+    shape.lineTo(innerR, -size * 0.3);
+    shape.lineTo(innerR, 0);
+    shape.absarc(0, 0, innerR, 0, Math.PI, false);
+    shape.lineTo(-innerR, -size * 0.3);
+    shape.closePath();
+    return new THREE.ExtrudeGeometry(shape, {
+      depth, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2
+    });
+  },
+  battery: (params) => {
+    const { radius = 0.5, height = 2 } = params;
+    const points = [
+      [0, 0],
+      [radius, 0],
+      [radius, height * 0.95],
+      [radius * 0.4, height * 0.95],
+      [radius * 0.4, height],
+      [0, height]
+    ].map(([x, y]) => new THREE.Vector2(x, y));
+    return new THREE.LatheGeometry(points, 32);
+  },
+  planet: (params) => {
+    const { radius = 1.5, hasRings = false } = params;
+    const group = new THREE.Group();
+    const sphere = new THREE.SphereGeometry(radius, 48, 48);
+    group.add(new THREE.Mesh(sphere));
+    if (hasRings) {
+      const ring = new THREE.TorusGeometry(radius * 1.7, radius * 0.08, 8, 64);
+      const ringMesh = new THREE.Mesh(ring);
+      ringMesh.rotation.x = Math.PI / 2 + 0.2;
+      group.add(ringMesh);
+      const ring2 = new THREE.TorusGeometry(radius * 2.0, radius * 0.06, 8, 64);
+      const ring2Mesh = new THREE.Mesh(ring2);
+      ring2Mesh.rotation.x = Math.PI / 2 + 0.2;
+      group.add(ring2Mesh);
+    }
+    return mergeGroupGeometry(group);
+  },
+  phoneStand: () => {
+    const group = new THREE.Group();
+    const base = new THREE.Mesh(new THREE.BoxGeometry(3, 0.4, 1.5));
+    base.position.y = 0.2;
+    group.add(base);
+    
+    const backShape = new THREE.Shape();
+    backShape.moveTo(-1.5, 0);
+    backShape.lineTo(1.5, 0);
+    backShape.lineTo(1.2, 2.5);
+    backShape.lineTo(-1.2, 2.5);
+    backShape.closePath();
+    const back = new THREE.ExtrudeGeometry(backShape, { depth: 0.3, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05 });
+    const backMesh = new THREE.Mesh(back);
+    backMesh.position.set(0, 0.4, -0.5);
+    backMesh.rotation.x = -0.15;
+    group.add(backMesh);
+    
+    const lip = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.3, 0.2));
+    lip.position.set(0, 0.45, 0.4);
+    group.add(lip);
+    return mergeGroupGeometry(group);
+  }
+};
+
+function mergeGroupGeometry(group) {
+  const geometries = [];
+  group.updateMatrixWorld(true);
+  group.traverse((child) => {
+    if (child.isMesh) {
+      const geo = child.geometry.clone();
+      geo.applyMatrix4(child.matrixWorld);
+      geometries.push(geo);
+    }
+  });
+  const positions = [];
+  const normals = [];
+  for (const geo of geometries) {
+    const nonIndexed = geo.index ? geo.toNonIndexed() : geo;
+    nonIndexed.computeVertexNormals();
+    const pos = nonIndexed.attributes.position.array;
+    const nrm = nonIndexed.attributes.normal.array;
+    positions.push(...pos);
+    normals.push(...nrm);
+  }
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  merged.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  return merged;
+}
+
+// ============ Offline Prompt Parser ============
+
+const colorPalette = {
+  red: '#e85a5a', orange: '#f0925a', yellow: '#f0d65a', green: '#7ac96e',
+  blue: '#5a9fe8', purple: '#a87ad6', pink: '#e89bc4', white: '#f0f0f2',
+  black: '#3a3a3c', gray: '#9a9a9d', grey: '#9a9a9d', brown: '#a07858',
+  teal: '#5ac9c0', cyan: '#7ad6e0', gold: '#d4a857', silver: '#b8b8c0'
+};
+
+const numberWords = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8,
+  nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, sixteen: 16,
+  twenty: 20, twentyfour: 24, thirty: 30
+};
+
+function extractNumber(text, contextWords = []) {
+  const lower = text.toLowerCase();
+  // Look for digit immediately adjacent to context word (within 1 word)
+  for (const ctx of contextWords) {
+    const re = new RegExp(`(\\d+)\\s+(?:\\w+\\s+)?${ctx}\\b|\\b${ctx}\\s+(\\d+)`, 'i');
+    const m = lower.match(re);
+    if (m) {
+      const n = parseInt(m[1] || m[2]);
+      if (!isNaN(n)) return n;
+    }
+  }
+  // Word numbers adjacent to context word
+  for (const ctx of contextWords) {
+    for (const [word, value] of Object.entries(numberWords)) {
+      const re = new RegExp(`\\b${word}\\s+${ctx}\\b|\\b${ctx}\\s+${word}\\b`, 'i');
+      if (re.test(lower)) return value;
+    }
+  }
+  // Any digit (only if no context words specified)
+  if (contextWords.length === 0) {
+    const m = lower.match(/(\d+)/);
+    if (m) return parseInt(m[1]);
+  }
+  return null;
+}
+
+function detectColor(text) {
+  const lower = text.toLowerCase();
+  for (const [name, hex] of Object.entries(colorPalette)) {
+    const re = new RegExp(`\\b${name}\\b`, 'i');
+    if (re.test(lower)) return hex;
+  }
+  // Pleasant default palette
+  const defaults = ['#88aaff', '#a8d8a8', '#ffb88c', '#d4a8e0', '#88d4d8', '#f0c878'];
+  return defaults[Math.floor(Math.random() * defaults.length)];
+}
+
+function parsePrompt(prompt) {
+  const p = prompt.toLowerCase();
+  
+  // Modifier detection
+  const isTall = /\b(tall|high|long|tower|tower-like)\b/.test(p);
+  const isShort = /\b(short|low|squat|stubby)\b/.test(p);
+  const isWide = /\b(wide|fat|chunky|thick)\b/.test(p);
+  const isThin = /\b(thin|narrow|slim|skinny)\b/.test(p);
+  const isBig = /\b(big|large|huge|giant)\b/.test(p);
+  const isSmall = /\b(small|tiny|mini|little)\b/.test(p);
+  const isTwisted = /\b(twist|spiral|swirl|helix)\b/.test(p);
+  
+  const sizeMul = isBig ? 1.5 : isSmall ? 0.6 : 1.0;
+  const heightMul = isTall ? 1.8 : isShort ? 0.5 : 1.0;
+  const widthMul = isWide ? 1.5 : isThin ? 0.6 : 1.0;
+  
+  const color = detectColor(p);
+  
+  // Match against builders, in priority order (most specific first)
+  
+  // Phone stand
+  if (/\bphone\s*(stand|holder|dock|mount)\b/.test(p) || /\bstand\s*for\s*phone\b/.test(p)) {
+    return { builder: 'phoneStand', params: {}, color, matched: 'Phone stand' };
+  }
+  
+  // Chess pawn
+  if (/\b(pawn|chess piece)\b/.test(p)) {
+    return { builder: 'pawn', params: {}, color, matched: 'Chess pawn' };
+  }
+  
+  // House
+  if (/\b(house|home|cottage|cabin|building)\b/.test(p)) {
+    return {
+      builder: 'house',
+      params: {
+        width: 2 * sizeMul * widthMul,
+        height: 1.5 * sizeMul * heightMul,
+        depth: 2.4 * sizeMul,
+        roofHeight: 1.2 * sizeMul,
+        chimney: !/\bno\s*chimney\b/.test(p)
+      },
+      color,
+      matched: 'House'
+    };
+  }
+  
+  // Gear
+  if (/\b(gear|cog|sprocket)\b/.test(p)) {
+    const teeth = extractNumber(p, ['teeth', 'tooth']) || 12;
+    return {
+      builder: 'gear',
+      params: {
+        teeth: Math.max(6, Math.min(48, teeth)),
+        outerRadius: 2 * sizeMul,
+        innerRadius: 1.6 * sizeMul,
+        holeRadius: 0.4 * sizeMul,
+        thickness: 0.4
+      },
+      color,
+      matched: `Gear with ${Math.max(6, Math.min(48, teeth))} teeth`
+    };
+  }
+  
+  // Coaster
+  if (/\b(coaster|tile|disc|disk|plate)\b/.test(p)) {
+    let sides = 6;
+    if (/\bhex(agon)?\b/.test(p)) sides = 6;
+    else if (/\bsquare\b/.test(p)) sides = 4;
+    else if (/\btriang/.test(p)) sides = 3;
+    else if (/\bpent/.test(p)) sides = 5;
+    else if (/\boct/.test(p)) sides = 8;
+    else if (/\bcircle|round\b/.test(p)) sides = 64;
+    const num = extractNumber(p, ['sides', 'side', 'edges', 'edge']);
+    if (num) sides = num;
+    return {
+      builder: 'coaster',
+      params: { sides, radius: 2 * sizeMul, thickness: 0.3, bevel: 0.08 },
+      color,
+      matched: `${sides}-sided coaster`
+    };
+  }
+  
+  // Vase (twisted variant first)
+  if (/\bvase\b/.test(p) || (/\b(twist|spiral)/.test(p) && /\b(jar|pot|container)\b/.test(p))) {
+    if (isTwisted || /\b(twist|spiral|swirl)/.test(p)) {
+      const twists = extractNumber(p, ['twist', 'twists', 'turn', 'turns']) || 3;
+      const ribs = extractNumber(p, ['rib', 'ribs', 'groove', 'grooves']) || 8;
+      return {
+        builder: 'twistedVase',
+        params: {
+          height: 4 * heightMul,
+          radius: 1.2 * widthMul,
+          twists,
+          ribs
+        },
+        color,
+        matched: `Twisted vase, ${twists} twists`
+      };
+    }
+    return {
+      builder: 'vase',
+      params: { height: 4 * heightMul, radius: 1.3 * widthMul },
+      color,
+      matched: 'Classic vase'
+    };
+  }
+  
+  // Star
+  if (/\bstar\b/.test(p)) {
+    const requested = extractNumber(p, ['point', 'points', 'arm', 'arms']) || 5;
+    const points = Math.max(3, Math.min(12, requested));
+    return {
+      builder: 'star',
+      params: {
+        points,
+        outerRadius: 2 * sizeMul,
+        innerRadius: 0.9 * sizeMul,
+        depth: 0.5
+      },
+      color,
+      matched: `${points}-pointed star`
+    };
+  }
+  
+  // Book
+  if (/\b(book|novel|notebook|journal|diary|textbook)\b/.test(p)) {
+    return {
+      builder: 'book',
+      params: {
+        width: 1.5 * sizeMul * widthMul,
+        height: 2.2 * sizeMul * heightMul,
+        thickness: 0.4 * sizeMul * (isThin ? 0.5 : isWide ? 1.6 : 1.0)
+      },
+      color,
+      matched: 'Book'
+    };
+  }
+  
+  // Mug / cup
+  if (/\b(mug|teacup|coffee\s*cup)\b/.test(p) || (/\bcup\b/.test(p) && !/\bcupboard|cupcake\b/.test(p))) {
+    return {
+      builder: 'mug',
+      params: {
+        radius: 1.2 * sizeMul * widthMul,
+        height: 2 * sizeMul * heightMul,
+        wallThickness: 0.15
+      },
+      color,
+      matched: 'Mug'
+    };
+  }
+  
+  // Bowl
+  if (/\b(bowl|dish|basin)\b/.test(p)) {
+    return {
+      builder: 'bowl',
+      params: {
+        radius: 1.8 * sizeMul * widthMul,
+        height: 1.0 * sizeMul * heightMul,
+        wallThickness: 0.12
+      },
+      color,
+      matched: 'Bowl'
+    };
+  }
+  
+  // Bottle / vial / flask / jar
+  if (/\b(bottle|flask|vial|jar)\b/.test(p)) {
+    return {
+      builder: 'bottle',
+      params: {
+        height: 4 * heightMul,
+        bodyRadius: 1 * widthMul * sizeMul,
+        neckRadius: 0.35 * sizeMul
+      },
+      color,
+      matched: 'Bottle'
+    };
+  }
+  
+  // Ring / bracelet — must come before generic torus to win for "ring"
+  if (/\b(ring|bracelet|bangle)\b/.test(p) && !/\bkey\s*ring\b/.test(p)) {
+    const isBracelet = /\b(bracelet|bangle)\b/.test(p);
+    return {
+      builder: 'ring',
+      params: {
+        radius: isBracelet ? 1.8 * sizeMul : 1.2 * sizeMul,
+        tube: isBracelet ? 0.25 : 0.18
+      },
+      color,
+      matched: isBracelet ? 'Bracelet' : 'Ring'
+    };
+  }
+  
+  // Dice
+  if (/\b(dice|die|d6)\b/.test(p)) {
+    return {
+      builder: 'dice',
+      params: { size: 1.6 * sizeMul },
+      color,
+      matched: 'Dice (rounded cube)'
+    };
+  }
+  
+  // Pyramid (square base, Egyptian-style)
+  if (/\bpyramid\b/.test(p)) {
+    return {
+      builder: 'pyramid',
+      params: { base: 2 * sizeMul * widthMul, height: 2.2 * heightMul },
+      color,
+      matched: 'Pyramid'
+    };
+  }
+  
+  // Heart
+  if (/\bheart\b/.test(p)) {
+    return {
+      builder: 'heart',
+      params: { size: 1.6 * sizeMul, depth: 0.6 },
+      color,
+      matched: 'Heart'
+    };
+  }
+  
+  // Arrow
+  if (/\barrow\b/.test(p)) {
+    return {
+      builder: 'arrow',
+      params: { length: 3 * sizeMul, width: 1.2 * sizeMul, depth: 0.4 },
+      color,
+      matched: 'Arrow'
+    };
+  }
+  
+  // Cross / plus
+  if (/\b(cross|plus\s*sign|crucifix)\b/.test(p)) {
+    return {
+      builder: 'cross',
+      params: { size: 2 * sizeMul, thickness: 0.6 * sizeMul, depth: 0.5 },
+      color,
+      matched: 'Cross'
+    };
+  }
+  
+  // Brick (lego-style)
+  if (/\b(brick|lego)\b/.test(p)) {
+    let length = extractNumber(p, ['stud', 'studs', 'long']) || 4;
+    let width = extractNumber(p, ['wide', 'width']) || 2;
+    // Detect "4x2", "4 by 2", "4×2" patterns
+    const dimMatch = p.match(/(\d+)\s*(?:x|by|×)\s*(\d+)/);
+    if (dimMatch) {
+      length = parseInt(dimMatch[1]);
+      width = parseInt(dimMatch[2]);
+    }
+    const sl = Math.max(1, Math.min(8, length));
+    const sw = Math.max(1, Math.min(4, width));
+    return {
+      builder: 'brick',
+      params: { studs: sl, studsW: sw },
+      color,
+      matched: `${sl}×${sw} brick`
+    };
+  }
+  
+  // Planter / flower pot
+  if (/\b(planter|flower\s*pot|plant\s*pot|flowerpot)\b/.test(p) || (/\bpot\b/.test(p) && /\b(plant|flower|garden)\b/.test(p))) {
+    return {
+      builder: 'planter',
+      params: {
+        radius: 1.4 * sizeMul * widthMul,
+        height: 1.6 * sizeMul * heightMul,
+        wallThickness: 0.15
+      },
+      color,
+      matched: 'Planter'
+    };
+  }
+  
+  // Pencil / pen holder
+  if (/\b(pencil\s*holder|pen\s*holder|pencil\s*cup|pen\s*cup|desk\s*organizer)\b/.test(p)) {
+    return {
+      builder: 'pencilHolder',
+      params: {
+        radius: 1.2 * sizeMul * widthMul,
+        height: 2.5 * sizeMul * heightMul,
+        wallThickness: 0.15
+      },
+      color,
+      matched: 'Pencil holder'
+    };
+  }
+  
+  // Hook / wall hook / hanger
+  if (/\b(hook|wall\s*hook|hanger)\b/.test(p)) {
+    return {
+      builder: 'hook',
+      params: { plateW: 1.2, plateH: 1.5, hookR: 0.6 },
+      color,
+      matched: 'Hook'
+    };
+  }
+  
+  // Tree (pine / christmas tree)
+  if (/\b(tree|pine\s*tree|christmas\s*tree|fir)\b/.test(p)) {
+    return {
+      builder: 'tree',
+      params: { height: 3 * sizeMul * heightMul, trunkR: 0.25 * sizeMul },
+      color,
+      matched: 'Tree'
+    };
+  }
+  
+  // Mushroom
+  if (/\b(mushroom|toadstool)\b/.test(p)) {
+    return {
+      builder: 'mushroom',
+      params: {
+        capR: 1.2 * sizeMul * widthMul,
+        stemR: 0.45 * sizeMul,
+        height: 1.8 * sizeMul * heightMul
+      },
+      color,
+      matched: 'Mushroom'
+    };
+  }
+  
+  // Candle holder / candlestick
+  if (/\b(candle\s*holder|candleholder|candlestick)\b/.test(p)) {
+    return {
+      builder: 'candleHolder',
+      params: { baseR: 1.4 * sizeMul, topR: 0.5, height: 0.8 * heightMul },
+      color,
+      matched: 'Candle holder'
+    };
+  }
+  
+  // Keychain / fob / tag
+  if (/\b(keychain|key\s*chain|key\s*ring|fob|name\s*tag|luggage\s*tag)\b/.test(p)) {
+    return {
+      builder: 'keychain',
+      params: { length: 2 * sizeMul, width: 1 * sizeMul, depth: 0.3 },
+      color,
+      matched: 'Keychain'
+    };
+  }
+  
+  // Picture frame
+  if (/\b(picture\s*frame|photo\s*frame|frame)\b/.test(p)) {
+    return {
+      builder: 'frame',
+      params: { width: 2.5 * sizeMul * widthMul, height: 3 * sizeMul * heightMul, thickness: 0.4, depth: 0.3 },
+      color,
+      matched: 'Frame'
+    };
+  }
+  
+  // Tray / catchall
+  if (/\b(tray|catchall|catch-all)\b/.test(p)) {
+    return {
+      builder: 'tray',
+      params: {
+        width: 3 * sizeMul * widthMul,
+        depth: 2 * sizeMul,
+        height: 0.4 * heightMul,
+        wallThickness: 0.15
+      },
+      color,
+      matched: 'Tray'
+    };
+  }
+  
+  // Bookend
+  if (/\b(bookend|book\s*end|book\s*stand)\b/.test(p)) {
+    return {
+      builder: 'bookend',
+      params: { width: 1.8 * sizeMul, height: 2.5 * heightMul, depth: 1.5 },
+      color,
+      matched: 'Bookend'
+    };
+  }
+  
+  // ====== School-themed shapes ======
+  
+  // Pencil (writing tool — must come before generic "pen" patterns)
+  if (/\b(pencil|pen)\b/.test(p) && !/\bpencil\s*holder|pen\s*holder|pen\s*cup|pencil\s*cup\b/.test(p)) {
+    return {
+      builder: 'pencil',
+      params: { length: 4 * sizeMul * heightMul, radius: 0.2 * sizeMul },
+      color,
+      matched: 'Pencil'
+    };
+  }
+  
+  // Eraser
+  if (/\beraser|rubber\b/.test(p)) {
+    return {
+      builder: 'eraser',
+      params: { width: 2 * sizeMul, height: 0.6, depth: 0.9 * sizeMul },
+      color,
+      matched: 'Eraser'
+    };
+  }
+  
+  // Apple
+  if (/\bapple\b/.test(p)) {
+    return {
+      builder: 'apple',
+      params: { radius: 1.2 * sizeMul },
+      color: /\b(red|green|yellow|gold)\b/.test(p) ? color : '#e85a5a',
+      matched: 'Apple'
+    };
+  }
+  
+  // Leaf
+  if (/\bleaf|leaves\b/.test(p)) {
+    return {
+      builder: 'leaf',
+      params: { length: 2.5 * sizeMul * heightMul, width: 1.2 * sizeMul * widthMul, depth: 0.15 },
+      color: /\b(red|green|yellow|gold|brown|orange)\b/.test(p) ? color : '#7ac96e',
+      matched: 'Leaf'
+    };
+  }
+  
+  // Flower
+  if (/\b(flower|daisy|rose|tulip|sunflower)\b/.test(p)) {
+    const petals = extractNumber(p, ['petal', 'petals']) || 6;
+    return {
+      builder: 'flower',
+      params: {
+        petals: Math.max(3, Math.min(16, petals)),
+        petalLength: 1.2 * sizeMul,
+        centerRadius: 0.4 * sizeMul,
+        depth: 0.3
+      },
+      color,
+      matched: `Flower (${Math.max(3, Math.min(16, petals))} petals)`
+    };
+  }
+  
+  // Sun
+  if (/\bsun\b/.test(p) && !/\bsunday|sunflower\b/.test(p)) {
+    const rays = extractNumber(p, ['ray', 'rays']) || 8;
+    return {
+      builder: 'sun',
+      params: {
+        rays: Math.max(4, Math.min(16, rays)),
+        innerRadius: 0.9 * sizeMul,
+        outerRadius: 1.8 * sizeMul,
+        depth: 0.4
+      },
+      color: /\b(red|orange|yellow|gold|white)\b/.test(p) ? color : '#f0c878',
+      matched: 'Sun'
+    };
+  }
+  
+  // Moon (crescent)
+  if (/\b(moon|crescent|lunar)\b/.test(p)) {
+    return {
+      builder: 'moon',
+      params: { radius: 1.5 * sizeMul, crescent: 0.5, depth: 0.4 },
+      color: /\b(white|yellow|gold|silver|gray|blue)\b/.test(p) ? color : '#e0d8a8',
+      matched: 'Moon'
+    };
+  }
+  
+  // Snowflake
+  if (/\b(snowflake|snow\s*flake)\b/.test(p)) {
+    return {
+      builder: 'snowflake',
+      params: { size: 1.8 * sizeMul, thickness: 0.15 },
+      color: /\b(white|blue|cyan|silver)\b/.test(p) ? color : '#a8d8e8',
+      matched: 'Snowflake'
+    };
+  }
+  
+  // Lightbulb
+  if (/\b(lightbulb|light\s*bulb|bulb)\b/.test(p)) {
+    return {
+      builder: 'lightbulb',
+      params: { bulbRadius: 0.9 * sizeMul, height: 2.4 * heightMul },
+      color: /\b(yellow|gold|white|clear|orange)\b/.test(p) ? color : '#f0d65a',
+      matched: 'Lightbulb'
+    };
+  }
+  
+  // Atom
+  if (/\b(atom|atomic|electron|nucleus)\b/.test(p)) {
+    return {
+      builder: 'atom',
+      params: { nucleusRadius: 0.4 * sizeMul, orbitRadius: 1.8 * sizeMul, tube: 0.06 },
+      color,
+      matched: 'Atom'
+    };
+  }
+  
+  // DNA
+  if (/\b(dna|double\s*helix|helix\s*dna)\b/.test(p)) {
+    return {
+      builder: 'dna',
+      params: { height: 4 * heightMul, radius: 0.6 * sizeMul, turns: 2, rungs: 10 },
+      color,
+      matched: 'DNA helix'
+    };
+  }
+  
+  // Beaker
+  if (/\bbeaker\b/.test(p)) {
+    return {
+      builder: 'beaker',
+      params: { radius: 1 * sizeMul * widthMul, height: 2 * sizeMul * heightMul, wallThickness: 0.1 },
+      color,
+      matched: 'Beaker'
+    };
+  }
+  
+  // Test tube
+  if (/\b(test\s*tube|testtube)\b/.test(p)) {
+    return {
+      builder: 'testTube',
+      params: { radius: 0.4 * sizeMul, height: 3 * sizeMul * heightMul, wallThickness: 0.06 },
+      color,
+      matched: 'Test tube'
+    };
+  }
+  
+  // Fish
+  if (/\bfish\b/.test(p)) {
+    return {
+      builder: 'fish',
+      params: { length: 3 * sizeMul * widthMul, height: 1.2 * sizeMul, depth: 0.4 },
+      color,
+      matched: 'Fish'
+    };
+  }
+  
+  // Egg
+  if (/\begg\b/.test(p)) {
+    return {
+      builder: 'egg',
+      params: { radius: 1 * sizeMul * widthMul, height: 1.5 * sizeMul * heightMul },
+      color: /\b(white|brown|tan|blue)\b/.test(p) ? color : '#f0e8d0',
+      matched: 'Egg'
+    };
+  }
+  
+  // Raindrop / teardrop
+  if (/\b(raindrop|rain\s*drop|teardrop|tear\s*drop|water\s*drop|droplet)\b/.test(p)) {
+    return {
+      builder: 'raindrop',
+      params: { radius: 0.9 * sizeMul, height: 2 * sizeMul * heightMul },
+      color: /\b(blue|cyan|teal|white|silver)\b/.test(p) ? color : '#5a9fe8',
+      matched: 'Raindrop'
+    };
+  }
+  
+  // Cloud
+  if (/\bcloud\b/.test(p)) {
+    return {
+      builder: 'cloud',
+      params: { size: 1.5 * sizeMul },
+      color: /\b(white|gray|blue|silver)\b/.test(p) ? color : '#e8e8ee',
+      matched: 'Cloud'
+    };
+  }
+  
+  // Letter (single uppercase letter A-Z)
+  // Check for "the letter X" or "letter X" patterns first, then standalone
+  {
+    let charMatch = p.match(/\bletter\s+["']?([a-z])["']?\b/i);
+    if (!charMatch) {
+      // Check for "block letter A" or just "A" surrounded by quotes
+      charMatch = p.match(/\bblock\s*letter\s+["']?([a-z])["']?\b/i);
+    }
+    if (charMatch) {
+      return {
+        builder: 'letter',
+        params: { char: charMatch[1].toUpperCase(), size: 2 * sizeMul, depth: 0.5 },
+        color,
+        matched: `Letter "${charMatch[1].toUpperCase()}"`
+      };
+    }
+  }
+  
+  // Digit (single number 0-9 with "digit" or "number" keyword)
+  {
+    let charMatch = p.match(/\b(?:digit|number|numeral)\s+["']?(\d)["']?\b/i);
+    if (charMatch) {
+      return {
+        builder: 'digit',
+        params: { char: charMatch[1], size: 2 * sizeMul, depth: 0.5 },
+        color,
+        matched: `Number "${charMatch[1]}"`
+      };
+    }
+  }
+  
+  // Key (must come before "keychain" handled above, but keychain matcher comes first in parser)
+  if (/\bkey\b/.test(p) && !/\b(keychain|key\s*ring|key\s*chain)\b/.test(p)) {
+    return {
+      builder: 'key',
+      params: { length: 3 * sizeMul, headRadius: 0.6 * sizeMul, shaftRadius: 0.12, depth: 0.2 },
+      color,
+      matched: 'Key'
+    };
+  }
+  
+  // Lock / padlock
+  if (/\b(lock|padlock)\b/.test(p) && !/\b(block|blocks|clock|flock|deadlock|unlock)\b/.test(p)) {
+    return {
+      builder: 'lock',
+      params: { width: 1.6 * sizeMul, height: 1.8 * sizeMul * heightMul, depth: 0.6 },
+      color,
+      matched: 'Lock'
+    };
+  }
+  
+  // Bone
+  if (/\bbone\b/.test(p) && !/\btrombone\b/.test(p)) {
+    return {
+      builder: 'bone',
+      params: { length: 3 * sizeMul * widthMul, knobR: 0.5 * sizeMul, shaftR: 0.25 * sizeMul },
+      color: /\b(white|cream|tan|brown)\b/.test(p) ? color : '#f0e8d8',
+      matched: 'Bone'
+    };
+  }
+  
+  // Tooth
+  if (/\btooth\b/.test(p) && !/\btoothbrush|toothpaste|toothpick\b/.test(p)) {
+    return {
+      builder: 'tooth',
+      params: { width: 1.5 * sizeMul, crownHeight: 1.0 * sizeMul, rootLength: 1.5 * sizeMul },
+      color: /\b(white|yellow|cream)\b/.test(p) ? color : '#f5f0e8',
+      matched: 'Tooth'
+    };
+  }
+  
+  // Magnet (horseshoe)
+  if (/\b(magnet|horseshoe)\b/.test(p)) {
+    return {
+      builder: 'magnet',
+      params: { size: 2 * sizeMul, thickness: 0.5, depth: 0.4 },
+      color: /\b(red|blue|silver|gray)\b/.test(p) ? color : '#e85a5a',
+      matched: 'Magnet'
+    };
+  }
+  
+  // Battery
+  if (/\bbattery|batteries\b/.test(p)) {
+    return {
+      builder: 'battery',
+      params: { radius: 0.5 * sizeMul, height: 2 * sizeMul * heightMul },
+      color,
+      matched: 'Battery'
+    };
+  }
+  
+  // Planet (with rings if Saturn)
+  if (/\b(planet|earth|mars|venus|mercury|jupiter|saturn|neptune|uranus|world)\b/.test(p)) {
+    const isRinged = /\bsaturn|ring|with\s*rings\b/.test(p);
+    let planetColor = color;
+    if (/\bearth\b/.test(p)) planetColor = '#5a9fe8';
+    else if (/\bmars\b/.test(p)) planetColor = '#e07050';
+    else if (/\bvenus\b/.test(p)) planetColor = '#e8c878';
+    else if (/\bjupiter\b/.test(p)) planetColor = '#d4a878';
+    else if (/\bsaturn\b/.test(p)) planetColor = '#e0c890';
+    else if (/\bneptune\b/.test(p)) planetColor = '#5a78e8';
+    else if (/\buranus\b/.test(p)) planetColor = '#7ad6e0';
+    else if (/\bmercury\b/.test(p)) planetColor = '#9a9a9d';
+    return {
+      builder: 'planet',
+      params: { radius: 1.5 * sizeMul, hasRings: isRinged },
+      color: planetColor,
+      matched: isRinged ? 'Planet (with rings)' : 'Planet'
+    };
+  }
+  
+  // ====== End school-themed shapes ======
+  
+  // Torus
+  if (/\b(torus|donut|doughnut|tire)\b/.test(p)) {
+    return {
+      builder: 'torus',
+      params: { radius: 1.5 * sizeMul, tube: 0.5 * sizeMul },
+      color,
+      matched: 'Torus'
+    };
+  }
+  
+  // Sphere
+  if (/\b(sphere|ball|orb|globe)\b/.test(p)) {
+    return {
+      builder: 'sphere',
+      params: { radius: 1.5 * sizeMul },
+      color,
+      matched: 'Sphere'
+    };
+  }
+  
+  // Cone
+  if (/\b(cone|spike|tip)\b/.test(p)) {
+    return {
+      builder: 'cone',
+      params: { radius: 1.2 * sizeMul * widthMul, height: 2.5 * heightMul },
+      color,
+      matched: 'Cone'
+    };
+  }
+  
+  // Cylinder
+  if (/\b(cylinder|tube|pipe|column|pillar|rod)\b/.test(p)) {
+    return {
+      builder: 'cylinder',
+      params: {
+        radiusTop: 1 * widthMul,
+        radiusBottom: 1 * widthMul,
+        height: 2 * heightMul
+      },
+      color,
+      matched: 'Cylinder'
+    };
+  }
+  
+  // Hexagonal/polygonal prism
+  if (/\b(prism|hex|pent|oct|polygon)/.test(p)) {
+    let sides = 6;
+    if (/\bhex/.test(p)) sides = 6;
+    else if (/\btriang/.test(p)) sides = 3;
+    else if (/\bsquare/.test(p)) sides = 4;
+    else if (/\bpent/.test(p)) sides = 5;
+    else if (/\boct/.test(p)) sides = 8;
+    const num = extractNumber(p, ['sides', 'side']);
+    if (num) sides = num;
+    return {
+      builder: 'prism',
+      params: { sides, radius: 1.2 * sizeMul * widthMul, height: 2 * heightMul },
+      color,
+      matched: `${sides}-sided prism`
+    };
+  }
+  
+  // Box / cube fallback
+  if (/\b(box|cube|block|brick|square)\b/.test(p)) {
+    return {
+      builder: 'box',
+      params: {
+        width: 2 * sizeMul * widthMul,
+        height: 2 * sizeMul * heightMul,
+        depth: 2 * sizeMul
+      },
+      color,
+      matched: 'Box'
+    };
+  }
+  
+  // Default fallback: pick something based on overall vibe
+  if (isTall) {
+    return {
+      builder: 'cylinder',
+      params: { radiusTop: 1, radiusBottom: 1, height: 4 },
+      color,
+      matched: 'Tall cylinder (best guess)'
+    };
+  }
+  
+  return {
+    builder: 'box',
+    params: { width: 2, height: 2, depth: 2 },
+    color,
+    matched: 'Box (no keywords matched — try vase, gear, house, sphere, cone…)'
+  };
+}
+
+// ============ Build & Display ============
+
+function buildModel(spec) {
+  const builder = builders[spec.builder];
+  if (!builder) throw new Error(`Unknown builder: ${spec.builder}`);
+  
+  const geometry = builder(spec.params || {});
+  geometry.computeBoundingBox();
+  geometry.computeVertexNormals();
+  
+  const material = new THREE.MeshStandardMaterial({
+    color: spec.color || '#88aaff',
+    roughness: 0.45,
+    metalness: 0.1,
+    flatShading: false
+  });
+  
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  
+  const bbox = geometry.boundingBox;
+  const size = new THREE.Vector3();
+  bbox.getSize(size);
+  const center = new THREE.Vector3();
+  bbox.getCenter(center);
+  
+  mesh.position.x = -center.x;
+  mesh.position.z = -center.z;
+  mesh.position.y = -bbox.min.y;
+  
+  return { mesh, size };
+}
+
+function displayModel(spec) {
+  if (currentMesh) {
+    scene.remove(currentMesh);
+    currentMesh.geometry.dispose();
+    currentMesh.material.dispose();
+  }
+  
+  const { mesh, size } = buildModel(spec);
+  scene.add(mesh);
+  currentMesh = mesh;
+  
+  const geo = mesh.geometry;
+  const vertCount = geo.attributes.position.count;
+  const faceCount = geo.index ? geo.index.count / 3 : vertCount / 3;
+  document.getElementById('stat-vertices').textContent = vertCount.toLocaleString();
+  document.getElementById('stat-faces').textContent = Math.floor(faceCount).toLocaleString();
+  document.getElementById('stat-size').textContent = `${size.x.toFixed(1)}×${size.y.toFixed(1)}×${size.z.toFixed(1)}`;
+  document.getElementById('stat-volume').textContent = `${(size.x * size.y * size.z).toFixed(1)} u³`;
+  
+  const maxDim = Math.max(size.x, size.y, size.z);
+  const dist = maxDim * 2.5;
+  camera.position.set(dist, dist * 0.8, dist);
+  controls.target.set(0, size.y / 2, 0);
+  
+  document.getElementById('empty-state').style.opacity = '0';
+  document.getElementById('export').disabled = false;
+  
+  if (wireframeMode) mesh.material.wireframe = true;
+  
+  // Show match info
+  const matchInfo = document.getElementById('match-info');
+  matchInfo.innerHTML = `<strong>Matched:</strong> ${spec.matched}`;
+  matchInfo.classList.add('visible');
+}
+
+// ============ UI Wiring ============
+
+// ============ Settings & API ============
+
+const SETTINGS_KEY = '3dprint_settings_v1';
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { useApi: false, apiKey: '' };
+}
+
+function saveSettings(s) {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+  } catch (e) {}
+}
+
+let settings = loadSettings();
+
+function updateModeUI() {
+  const subtitle = document.getElementById('mode-subtitle');
+  const badge = document.getElementById('badge-status');
+  if (settings.useApi && settings.apiKey) {
+    subtitle.innerHTML = 'Generate 3D models from text · <span class="badge-mode ai">AI mode (Tripo3D)</span>';
+    badge.textContent = 'On';
+    badge.className = 'badge-mode ai';
+  } else {
+    subtitle.innerHTML = 'Generate 3D models from text · <span class="badge-mode offline">Offline mode</span>';
+    badge.textContent = 'Off';
+    badge.className = 'badge-mode offline';
+  }
+}
+updateModeUI();
+
+// Settings modal wiring
+const settingsModal = document.getElementById('settings-modal');
+const settingsBtn = document.getElementById('settings-btn');
+const apiToggle = document.getElementById('api-toggle');
+const apiKeyInput = document.getElementById('api-key-input');
+const apiKeySection = document.getElementById('api-key-section');
+const settingsCancel = document.getElementById('settings-cancel');
+const settingsSave = document.getElementById('settings-save');
+
+function openSettings() {
+  apiToggle.classList.toggle('on', settings.useApi);
+  apiKeySection.style.display = settings.useApi ? 'block' : 'none';
+  apiKeyInput.value = settings.apiKey || '';
+  settingsModal.classList.add('active');
+}
+
+function closeSettings() {
+  settingsModal.classList.remove('active');
+}
+
+settingsBtn.addEventListener('click', openSettings);
+settingsCancel.addEventListener('click', closeSettings);
+settingsModal.addEventListener('click', (e) => {
+  if (e.target === settingsModal) closeSettings();
+});
+
+apiToggle.addEventListener('click', () => {
+  apiToggle.classList.toggle('on');
+  apiKeySection.style.display = apiToggle.classList.contains('on') ? 'block' : 'none';
+});
+
+settingsSave.addEventListener('click', () => {
+  settings.useApi = apiToggle.classList.contains('on');
+  settings.apiKey = apiKeyInput.value.trim();
+  saveSettings(settings);
+  updateModeUI();
+  closeSettings();
+});
+
+// ============ Tripo3D AI generation via Worker ============
+
+async function generateViaApi(prompt, onProgress) {
+  let workerUrl = (settings.apiKey || '').trim().replace(/\/$/, '');
+  if (!workerUrl) throw new Error('No Worker URL configured');
+  if (!/^https?:\/\//.test(workerUrl)) workerUrl = 'https://' + workerUrl;
+
+  // 1. Create the task
+  if (onProgress) onProgress('Submitting prompt to Tripo3D...');
+  const createRes = await fetch(workerUrl + '/create', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt })
+  });
+  if (!createRes.ok) {
+    const detail = await createRes.text().catch(() => '');
+    throw new Error(`Create failed (${createRes.status}): ${detail.slice(0, 200)}`);
+  }
+  const { task_id } = await createRes.json();
+  if (!task_id) throw new Error('No task_id returned by Worker');
+
+  // 2. Poll for completion (max ~5 minutes)
+  const startedAt = Date.now();
+  const maxMs = 5 * 60 * 1000;
+  let lastProgress = -1;
+  while (true) {
+    if (Date.now() - startedAt > maxMs) {
+      throw new Error('Generation timed out after 5 minutes');
+    }
+    await new Promise(r => setTimeout(r, 4000));
+    const statusRes = await fetch(workerUrl + '/status?task_id=' + encodeURIComponent(task_id));
+    if (!statusRes.ok) {
+      // Don't fail the whole job on a transient status error; retry
+      continue;
+    }
+    const s = await statusRes.json();
+    const status = (s.status || '').toLowerCase();
+    if (typeof s.progress === 'number' && s.progress !== lastProgress) {
+      lastProgress = s.progress;
+      if (onProgress) onProgress(`Generating model... ${s.progress}%`);
+    }
+    if (status === 'success' || status === 'succeeded') {
+      if (!s.model_url) throw new Error('Task succeeded but no model URL was returned');
+      return { modelUrl: s.model_url, workerUrl };
+    }
+    if (status === 'failed' || status === 'banned' || status === 'cancelled' || status === 'expired') {
+      throw new Error(`Task ${status}: ${s.raw?.error || 'no detail'}`);
+    }
+    // Keep polling for queued / running / unknown states
+  }
+}
+
+async function loadGLBModel(modelUrl, workerUrl, onProgress) {
+  if (onProgress) onProgress('Downloading model...');
+  // Route through the Worker /download endpoint to avoid CDN CORS
+  const proxied = workerUrl + '/download?url=' + encodeURIComponent(modelUrl);
+  const res = await fetch(proxied);
+  if (!res.ok) throw new Error(`Download failed (${res.status})`);
+  const buf = await res.arrayBuffer();
+
+  if (onProgress) onProgress('Parsing geometry...');
+  const loader = new GLTFLoader();
+  return new Promise((resolve, reject) => {
+    loader.parse(buf, '', (gltf) => resolve(gltf), (err) => reject(err));
+  });
+}
+
+function displayLoadedGLB(gltf, prompt) {
+  // Remove previous mesh
+  if (currentMesh) {
+    scene.remove(currentMesh);
+    currentMesh.traverse?.((c) => {
+      if (c.geometry) c.geometry.dispose();
+      if (c.material) {
+        if (Array.isArray(c.material)) c.material.forEach(m => m.dispose());
+        else c.material.dispose();
+      }
+    });
+  }
+
+  const root = gltf.scene || gltf.scenes?.[0];
+  if (!root) throw new Error('GLB has no scene');
+
+  // Apply shadow flags and a uniform fallback material if needed
+  root.traverse((child) => {
+    if (child.isMesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+      // Some GLBs come with materials that don't react well to our lighting;
+      // keep originals but ensure they're MeshStandardMaterial-compatible.
+      if (child.material && !child.material.isMeshStandardMaterial && !child.material.isMeshPhysicalMaterial) {
+        const oldColor = child.material.color ? child.material.color.clone() : new THREE.Color('#aab8d0');
+        child.material = new THREE.MeshStandardMaterial({
+          color: oldColor,
+          roughness: 0.55,
+          metalness: 0.05
+        });
+      }
+    }
+  });
+
+  // Fit and center
+  const bbox = new THREE.Box3().setFromObject(root);
+  const size = new THREE.Vector3();
+  bbox.getSize(size);
+  const center = new THREE.Vector3();
+  bbox.getCenter(center);
+  const maxDim = Math.max(size.x, size.y, size.z) || 1;
+
+  // Scale to ~4 units max
+  const scaleFactor = 4 / maxDim;
+  root.scale.multiplyScalar(scaleFactor);
+  // Re-measure after scale
+  const bbox2 = new THREE.Box3().setFromObject(root);
+  const size2 = new THREE.Vector3();
+  bbox2.getSize(size2);
+  const center2 = new THREE.Vector3();
+  bbox2.getCenter(center2);
+  root.position.x -= center2.x;
+  root.position.z -= center2.z;
+  root.position.y -= bbox2.min.y;
+
+  scene.add(root);
+  currentMesh = root;
+
+  // Stats — count vertices/faces across all meshes
+  let vertCount = 0, faceCount = 0;
+  root.traverse((c) => {
+    if (c.isMesh && c.geometry) {
+      vertCount += c.geometry.attributes.position.count;
+      faceCount += c.geometry.index ? c.geometry.index.count / 3 : c.geometry.attributes.position.count / 3;
+    }
+  });
+  document.getElementById('stat-vertices').textContent = vertCount.toLocaleString();
+  document.getElementById('stat-faces').textContent = Math.floor(faceCount).toLocaleString();
+  document.getElementById('stat-size').textContent = `${size2.x.toFixed(1)}×${size2.y.toFixed(1)}×${size2.z.toFixed(1)}`;
+  document.getElementById('stat-volume').textContent = `${(size2.x * size2.y * size2.z).toFixed(1)} u³`;
+
+  // Frame the model
+  const dist = Math.max(size2.x, size2.y, size2.z) * 2.5;
+  camera.position.set(dist, dist * 0.8, dist);
+  controls.target.set(0, size2.y / 2, 0);
+
+  document.getElementById('empty-state').style.opacity = '0';
+  document.getElementById('export').disabled = false;
+
+  if (wireframeMode) {
+    root.traverse((c) => {
+      if (c.isMesh && c.material) c.material.wireframe = true;
+    });
+  }
+
+  const matchInfo = document.getElementById('match-info');
+  matchInfo.innerHTML = `<strong>AI generated:</strong> ${prompt} <span class="badge-mode ai">Tripo3D</span>`;
+  matchInfo.classList.add('visible');
+}
+
+// ============ Generate flow ============
+
+const promptInput = document.getElementById('prompt');
+const generateBtn = document.getElementById('generate');
+const loadingOverlay = document.getElementById('loading');
+const loadingStatus = document.getElementById('loading-status');
+
+async function handleGenerate() {
+  const prompt = promptInput.value.trim();
+  if (!prompt) return;
+  
+  generateBtn.disabled = true;
+  loadingOverlay.classList.add('active');
+  
+  const useApi = settings.useApi && settings.apiKey;
+  
+  if (useApi) {
+    // ---- AI mode (Tripo3D via Cloudflare Worker) ----
+    loadingStatus.textContent = 'Connecting to Tripo3D...';
+    try {
+      const onProgress = (msg) => { loadingStatus.textContent = msg; };
+      const { modelUrl, workerUrl } = await generateViaApi(prompt, onProgress);
+      const gltf = await loadGLBModel(modelUrl, workerUrl, onProgress);
+      loadingStatus.textContent = 'Rendering...';
+      await new Promise(r => setTimeout(r, 100));
+      displayLoadedGLB(gltf, prompt);
+    } catch (err) {
+      console.warn('AI generation failed, falling back to offline:', err);
+      loadingStatus.textContent = 'AI failed, using offline parser...';
+      await new Promise(r => setTimeout(r, 800));
+      try {
+        const spec = parsePrompt(prompt);
+        spec.matched = `${spec.matched} (offline fallback — AI error: ${err.message.slice(0, 60)})`;
+        displayModel(spec);
+      } catch (fallbackErr) {
+        console.error(fallbackErr);
+        loadingStatus.textContent = 'Generation failed completely.';
+        await new Promise(r => setTimeout(r, 1500));
+      }
+    } finally {
+      generateBtn.disabled = false;
+      loadingOverlay.classList.remove('active');
+    }
+    return;
+  }
+  
+  // ---- Offline procedural mode ----
+  loadingStatus.textContent = 'Parsing your prompt...';
+  try {
+    await new Promise(r => setTimeout(r, 200));
+    const spec = parsePrompt(prompt);
+    loadingStatus.textContent = 'Building geometry...';
+    await new Promise(r => setTimeout(r, 150));
+    displayModel(spec);
+  } catch (err) {
+    console.error(err);
+    loadingStatus.textContent = 'Generation failed.';
+    await new Promise(r => setTimeout(r, 1200));
+  } finally {
+    generateBtn.disabled = false;
+    loadingOverlay.classList.remove('active');
+  }
+}
+
+generateBtn.addEventListener('click', handleGenerate);
+promptInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+    e.preventDefault();
+    handleGenerate();
+  }
+});
+
+document.querySelectorAll('.example-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    promptInput.value = chip.dataset.prompt;
+    handleGenerate();
+  });
+});
+
+document.getElementById('tool-wireframe').addEventListener('click', (e) => {
+  wireframeMode = !wireframeMode;
+  e.currentTarget.classList.toggle('active');
+  if (currentMesh) {
+    if (currentMesh.isMesh) {
+      currentMesh.material.wireframe = wireframeMode;
+    } else if (currentMesh.traverse) {
+      currentMesh.traverse((c) => {
+        if (c.isMesh && c.material) {
+          if (Array.isArray(c.material)) c.material.forEach(m => m.wireframe = wireframeMode);
+          else c.material.wireframe = wireframeMode;
+        }
+      });
+    }
+  }
+});
+
+document.getElementById('tool-reset').addEventListener('click', () => {
+  if (currentMesh) {
+    const bbox = new THREE.Box3().setFromObject(currentMesh);
+    const size = new THREE.Vector3();
+    bbox.getSize(size);
+    const maxDim = Math.max(size.x, size.y, size.z);
+    const dist = maxDim * 2.5;
+    camera.position.set(dist, dist * 0.8, dist);
+    controls.target.set(0, size.y / 2, 0);
+  } else {
+    camera.position.set(8, 8, 12);
+    controls.target.set(0, 2, 0);
+  }
+});
+
+document.getElementById('export').addEventListener('click', () => {
+  if (!currentMesh) return;
+  const exporter = new STLExporter();
+  const stl = exporter.parse(currentMesh, { binary: true });
+  const blob = new Blob([stl], { type: 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'model.stl';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+</script>
+
+
+</body></html>
